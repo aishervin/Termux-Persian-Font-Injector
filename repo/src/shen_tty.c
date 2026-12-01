@@ -16,22 +16,22 @@
 #include <unistd.h>
 
 typedef enum {
-  MODE_FONT_SHAPED = 0,
-  MODE_ANSI_TILE = 1,
-  MODE_BRAILLE_BLOCK = 2,
-  MODE_HALF_BLOCK = 3,
-  MODE_TILE_WHITE = 4,
-  MODE_TILE_GREEN = 5,
-  MODE_TILE_CYAN = 6,
-  MODE_TEXT_COLOR = 7,
-  MODE_TILE_LIME = 8
+  MODE_FILTER = 0,   /* shaped text, no colour codes */
+  MODE_BLOCK = 1,    /* negative keycap tiles (SHEN-Persian-Blocks.ttf) */
+  MODE_STROKE = 2    /* positive letter strokes only (SHEN-Persian-Mono.ttf) */
 } ShenRenderMode;
 
 static volatile sig_atomic_t g_winch = 0;
-static int g_logical_order = 0;
 static int g_master_fd = -1;
 static struct termios g_orig_termios;
 static int g_termios_saved = 0;
+
+/* Look selected by `shen-style`.  In block form fg paints the tile and bg
+ * shines through the carved letter; in stroke form fg paints the letter and
+ * no background code is emitted at all. */
+static char g_fg[16] = "92";
+static char g_bg[16] = "40";
+static ShenRenderMode g_form_mode = MODE_BLOCK;
 
 static void on_sigwinch(int sig) {
   (void)sig;
@@ -39,155 +39,93 @@ static void on_sigwinch(int sig) {
 }
 
 static void restore_terminal(void) {
-  if (g_termios_saved) {
-    tcsetattr(STDIN_FILENO, TCSAFLUSH, &g_orig_termios);
+  if (g_termios_saved) tcsetattr(STDIN_FILENO, TCSAFLUSH, &g_orig_termios);
+}
+
+static int valid_sgr(const char *s) {
+  size_t n = strlen(s);
+  if (n == 0 || n > 3) return 0;
+  for (size_t i = 0; i < n; i++) if (s[i] < '0' || s[i] > '9') return 0;
+  return 1;
+}
+
+static int color_sgr(const char *name, char *fg, size_t fcap,
+                     char *bg, size_t bcap) {
+  static const struct { const char *name, *fg, *bg; } pal[] = {
+      {"white", "97", "40"},   {"green", "92", "40"},
+      {"lime", "92", "40"},    {"cyan", "96", "40"},
+      {"magenta", "95", "40"}, {"yellow", "93", "40"},
+      {"red", "91", "40"},     {"blue", "94", "40"},
+      {"inverse", "30", "102"}};
+  for (size_t i = 0; i < sizeof(pal) / sizeof(pal[0]); i++) {
+    if (!strcmp(name, pal[i].name)) {
+      snprintf(fg, fcap, "%s", pal[i].fg);
+      snprintf(bg, bcap, "%s", pal[i].bg);
+      return 1;
+    }
   }
+  return 0;
+}
+
+static void load_style(void) {
+  const char *home = getenv("HOME");
+  if (!home) return;
+  char path[512];
+  snprintf(path, sizeof(path), "%s/.config/shen/style", home);
+  FILE *f = fopen(path, "r");
+  if (!f) return;
+  char line[256];
+  while (fgets(line, sizeof(line), f)) {
+    char key[32], val[64];
+    if (sscanf(line, "%31[^=\n]=%63[^ \t\r\n]", key, val) != 2) continue;
+    if (!strcmp(key, "FG") && valid_sgr(val)) snprintf(g_fg, sizeof(g_fg), "%s", val);
+    else if (!strcmp(key, "BG") && valid_sgr(val)) snprintf(g_bg, sizeof(g_bg), "%s", val);
+    else if (!strcmp(key, "FORM")) {
+      if (!strcmp(val, "stroke")) g_form_mode = MODE_STROKE;
+      else if (!strcmp(val, "block")) g_form_mode = MODE_BLOCK;
+    }
+  }
+  fclose(f);
 }
 
 static void print_usage(const char *prog) {
   fprintf(stderr,
-          "SHEN Termux Persian Font Injector (shen-tty)\n"
+          "SHΞN Termux Persian Font Injector (shen-tty)\n"
           "Usage:\n"
-          "  %s [--filter|-f] [--logical] [--tile-white|-w] [--tile-green|-g] [--tile-lime] [--tile-cyan] "
-          "[--text-color|--stroke-green] [--ansi-block|-a] [--braille] [--halfblock] "
-          "[--] [command [args...]]\n"
+          "  %s [--filter|-f] [--block|-b] [--stroke|-s] [--color NAME] "
+          "[--form block|stroke] [--] [command [args...]]\n"
           "  %s --help\n\n"
-          "Modes:\n"
-          "  (default)      Launch interactive PTY shell with live Persian RTL shaping\n"
-          "  --filter       Filter stdin -> stdout into Presentation Forms + RTL (pair with SHEN-Persian-Blocks.ttf)\n"
-          "  --logical      Keep the typed letter order (no RTL reversal; long lines never wrap backwards)\n"
-          "  --tile-white   White keycap tile, black letter (SHEN-Persian-Blocks.ttf)\n"
-          "  --tile-green   Black keycap tile, neon-green letter (SHEN-Persian-Blocks.ttf)\n"
-          "  --tile-cyan    Cyan keycap tile, black letter (SHEN-Persian-Blocks.ttf)\n"
-          "  --tile-lime    Green keycap tile, black letter (SHEN-Persian-Blocks.ttf)\n"
-          "  --text-color   Alias: --stroke-green. Green letter strokes only, no tile, no border, no background fill.\n"
-          "                 Requires the positive-stroke font: shen-font mono.\n"
-          "  --ansi-block   Single-line inverted keycap tiles via ANSI reverse-video (works on stock fonts)\n"
-          "  --braille      Multi-line Braille dot-matrix fallback\n"
-          "  --halfblock    Multi-line Unicode half-block fallback\n",
+          "Two writing forms only:\n"
+          "  --filter   Presentation Forms + RTL, no colour codes\n"
+          "  --block    Negative keycap tiles (use shen-font blocks)\n"
+          "  --stroke   Coloured letter strokes, no tile or border (use shen-font mono)\n\n"
+          "Colours: white green lime cyan magenta yellow red blue inverse\n"
+          "Persistent form/colour: run `shen-style` after install.\n",
           prog, prog);
-}
-
-static void emit_ansi_tiles(const char *visual_utf8, size_t len, int has_nl,
-                            FILE *out) {
-  size_t cap = len + 1; /* a codepoint is never shorter than one byte */
-  uint32_t *cps = (uint32_t *)malloc(cap * sizeof(uint32_t));
-  if (!cps) {
-    fwrite(visual_utf8, 1, len, out);
-    if (has_nl) fputc('\n', out);
-    return;
-  }
-  size_t n = shen_utf8_decode(visual_utf8, len, cps, cap);
-  for (size_t i = 0; i < n; i++) {
-    char buf[5];
-    size_t blen = shen_utf8_encode_cp(cps[i], buf);
-    if (cps[i] == ' ' || cps[i] == '\t') {
-      fwrite(buf, 1, blen, out);
-    } else if (shen_is_rtl_cp(cps[i])) {
-      fputs("\x1b[7m", out);
-      fwrite(buf, 1, blen, out);
-      fputs("\x1b[0m", out);
-    } else {
-      fwrite(buf, 1, blen, out);
-    }
-  }
-  free(cps);
-  if (has_nl) fputc('\n', out);
-}
-
-static void emit_tile_theme(const char *visual_utf8, size_t len, int has_nl,
-                            FILE *out, int green) {
-  /* Two keycap presets for SHEN-Persian-Blocks.ttf.  The Blocks face paints
-   * the square tile with the *foreground* colour and leaves the letter itself
-   * transparent, so the letter shows the cell background:
-   *   white: white tile  + black letter
-   *   green: black tile  + green letter (card background, brand neon)
-   */
-  size_t cap = len + 1;
-  uint32_t *cps = (uint32_t *)malloc(cap * sizeof(uint32_t));
-  if (!cps) {
-    fwrite(visual_utf8, 1, len, out);
-    if (has_nl) fputc('\n', out);
-    return;
-  }
-  size_t n = shen_utf8_decode(visual_utf8, len, cps, cap);
-  const char *normal = green ? "\x1b[92;40m" : "\x1b[97;40m";
-  const char *tile = "\x1b[30;102m";
-  fputs(normal, out);
-  if (green) {
-    int in_tile = 0;
-    for (size_t i = 0; i < n; i++) {
-      char buf[5];
-      size_t blen = shen_utf8_encode_cp(cps[i], buf);
-      int want_tile =
-          cps[i] != ' ' && cps[i] != '\t' && shen_is_rtl_cp(cps[i]);
-      if (want_tile != in_tile) {
-        fputs(want_tile ? tile : normal, out);
-        in_tile = want_tile;
-      }
-      fwrite(buf, 1, blen, out);
-    }
-  } else {
-    for (size_t i = 0; i < n; i++) {
-      char buf[5];
-      size_t blen = shen_utf8_encode_cp(cps[i], buf);
-      fwrite(buf, 1, blen, out);
-    }
-  }
-  fputs("\x1b[0m", out);
-  free(cps);
-  if (has_nl) fputc('\n', out);
-}
-
-static void emit_solid_tiles(const char *visual_utf8, size_t len, int has_nl,
-                             FILE *out, const char *sgr) {
-  fputs(sgr, out);
-  fwrite(visual_utf8, 1, len, out);
-  fputs("\x1b[0m", out);
-  if (has_nl) fputc('\n', out);
-}
-
-static void emit_text_color(const char *visual_utf8, size_t len, int has_nl, FILE *out) {
-  /* Foreground-only ANSI color; terminal background remains untouched. */
-  fputs("\x1b[92m", out);
-  fwrite(visual_utf8, 1, len, out);
-  fputs("\x1b[0m", out);
-  if (has_nl) fputc('\n', out);
 }
 
 static inline size_t shen_shape_line(const char *line, size_t len, char *out,
                                      size_t cap) {
-  return g_logical_order ? shen_process_line_logical(line, len, out, cap)
-                         : shen_process_line(line, len, out, cap);
+  return shen_process_line(line, len, out, cap);
+}
+
+static void emit_colored(const char *text, size_t len, int has_nl, FILE *out,
+                         ShenRenderMode mode) {
+  if (mode == MODE_BLOCK) fprintf(out, "\x1b[%s;%sm", g_fg, g_bg);
+  else if (mode == MODE_STROKE) fprintf(out, "\x1b[%sm", g_fg);
+  fwrite(text, 1, len, out);
+  if (mode != MODE_FILTER) fputs("\x1b[0m", out);
+  if (has_nl) fputc('\n', out);
 }
 
 static void emit_line(const char *line, size_t len, ShenRenderMode mode,
                       int has_nl, FILE *out) {
-  /* Bidirectional reordering can inflate UTF-8 output (e.g. 2-byte Persian
-   * letters become 3-byte presentation forms), so never cap at 8 KiB. */
+  /* RTL shaping can inflate 2-byte Persian letters into 3-byte forms. */
   size_t cap = len * 4 + 64;
   char *shaped_buf = (char *)malloc(cap);
   if (!shaped_buf) return;
   size_t shaped_len = shen_shape_line(line, len, shaped_buf, cap);
-
-  if (mode == MODE_TILE_CYAN || mode == MODE_TILE_LIME) {
-    emit_solid_tiles(shaped_buf, shaped_len, has_nl, out,
-                     mode == MODE_TILE_CYAN ? "\x1b[96;40m" : "\x1b[92;40m");
-  } else if (mode == MODE_TEXT_COLOR) {
-    emit_text_color(shaped_buf, shaped_len, has_nl, out);
-  } else if (mode == MODE_ANSI_TILE) {
-    emit_ansi_tiles(shaped_buf, shaped_len, has_nl, out);
-  } else if (mode == MODE_TILE_WHITE || mode == MODE_TILE_GREEN) {
-    emit_tile_theme(shaped_buf, shaped_len, has_nl, out,
-                    mode == MODE_TILE_GREEN);
-  } else if (mode == MODE_BRAILLE_BLOCK) {
-    shen_render_braille_line(shaped_buf, shaped_len, out);
-  } else if (mode == MODE_HALF_BLOCK) {
-    shen_render_halfblock_line(shaped_buf, shaped_len, out);
-  } else {
-    fwrite(shaped_buf, 1, shaped_len, out);
-    if (has_nl) fputc('\n', out);
-  }
+  emit_colored(shaped_buf, shaped_len, has_nl, out, mode);
   free(shaped_buf);
 }
 
@@ -383,7 +321,7 @@ static int run_pty_mode(int argc, char **argv, int cmd_idx) {
               } else {
                 size_t slen = shen_shape_line(line_acc, acc_len, shaped_buf,
                                               shaped_cap);
-                fwrite(shaped_buf, 1, slen, stdout);
+                emit_colored(shaped_buf, slen, 0, stdout, g_form_mode);
               }
             } else {
               fwrite(line_acc, 1, acc_len, stdout);
@@ -419,42 +357,38 @@ static int run_pty_mode(int argc, char **argv, int cmd_idx) {
 
 int main(int argc, char **argv) {
   int filter_mode = 0;
-  ShenRenderMode render_mode = MODE_FONT_SHAPED;
+  ShenRenderMode render_mode = MODE_FILTER;
   int cmd_idx = argc;
+  load_style();
 
   for (int i = 1; i < argc; i++) {
     if (strcmp(argv[i], "--filter") == 0 || strcmp(argv[i], "-f") == 0) {
       filter_mode = 1;
-    } else if (strcmp(argv[i], "--logical") == 0 ||
-               strcmp(argv[i], "--no-reverse") == 0) {
-      g_logical_order = 1;
+      render_mode = MODE_FILTER;
+    } else if (strcmp(argv[i], "--block") == 0 || strcmp(argv[i], "-b") == 0) {
       filter_mode = 1;
-    } else if (strcmp(argv[i], "--tile-white") == 0 || strcmp(argv[i], "-w") == 0) {
+      render_mode = MODE_BLOCK;
+    } else if (strcmp(argv[i], "--stroke") == 0 || strcmp(argv[i], "-s") == 0) {
       filter_mode = 1;
-      render_mode = MODE_TILE_WHITE;
-    } else if (strcmp(argv[i], "--tile-green") == 0 || strcmp(argv[i], "-g") == 0) {
+      render_mode = MODE_STROKE;
+    } else if (strcmp(argv[i], "--color") == 0 || strcmp(argv[i], "-c") == 0) {
+      if (i + 1 >= argc || !color_sgr(argv[i + 1], g_fg, sizeof(g_fg),
+                                      g_bg, sizeof(g_bg))) {
+        fprintf(stderr, "%s: unknown colour '%s'\n", argv[0],
+                i + 1 < argc ? argv[i + 1] : "(missing)");
+        return 2;
+      }
+      i++;
+    } else if (strcmp(argv[i], "--form") == 0) {
+      if (i + 1 >= argc ||
+          (!strcmp(argv[i + 1], "block") || !strcmp(argv[i + 1], "stroke")) == 0) {
+        fprintf(stderr, "%s: --form needs block or stroke\n", argv[0]);
+        return 2;
+      }
+      g_form_mode = !strcmp(argv[i + 1], "stroke") ? MODE_STROKE : MODE_BLOCK;
+      render_mode = g_form_mode;
       filter_mode = 1;
-      render_mode = MODE_TILE_GREEN;
-    } else if (strcmp(argv[i], "--tile-lime") == 0) {
-      filter_mode = 1;
-      render_mode = MODE_TILE_LIME;
-    } else if (strcmp(argv[i], "--tile-cyan") == 0) {
-      filter_mode = 1;
-      render_mode = MODE_TILE_CYAN;
-    } else if (strcmp(argv[i], "--text-color") == 0 ||
-               strcmp(argv[i], "--stroke-green") == 0) {
-      filter_mode = 1;
-      render_mode = MODE_TEXT_COLOR;
-    } else if (strcmp(argv[i], "--ansi-block") == 0 || strcmp(argv[i], "-a") == 0) {
-      filter_mode = 1;
-      render_mode = MODE_ANSI_TILE;
-    } else if (strcmp(argv[i], "--block") == 0 || strcmp(argv[i], "-b") == 0 ||
-               strcmp(argv[i], "--braille") == 0) {
-      filter_mode = 1;
-      render_mode = MODE_BRAILLE_BLOCK;
-    } else if (strcmp(argv[i], "--halfblock") == 0) {
-      filter_mode = 1;
-      render_mode = MODE_HALF_BLOCK;
+      i++;
     } else if (strcmp(argv[i], "--help") == 0 || strcmp(argv[i], "-h") == 0) {
       print_usage(argv[0]);
       return 0;

@@ -31,21 +31,6 @@ OUT_ZWNJ=$(python3 -c "import sys; sys.stdout.write('می\u200cخواهم\n')" |
 EXPECTED_ZWNJ=$(python3 -c "print('\uFEE2\uFEEB\uFE8D\uFEEE\uFEA7\uFBFD\uFEE3', end='')")
 [ "$OUT_ZWNJ" = "$EXPECTED_ZWNJ" ]
 
-echo "==> Testing single-line ANSI block tiles (--ansi-block)..."
-OUT_ANSI=$(printf 'سلام\n' | "$BIN" --ansi-block)
-ANSI_LINES=$(printf '%s\n' "$OUT_ANSI" | wc -l)
-[ "$ANSI_LINES" -eq 1 ]
-
-echo "==> Testing Typewriter Braille Block mode (--braille)..."
-OUT_BLK=$(printf 'سلام\n' | "$BIN" --braille)
-LINES=$(printf '%s\n' "$OUT_BLK" | wc -l)
-[ "$LINES" -eq 3 ]
-
-echo "==> Testing Half-Block pixel mode (--halfblock)..."
-OUT_HALF=$(printf 'سلام\n' | "$BIN" --halfblock)
-HALF_LINES=$(printf '%s\n' "$OUT_HALF" | wc -l)
-[ "$HALF_LINES" -eq 6 ]
-
 echo "==> Testing long-line handling (no 8 KiB truncation)..."
 python3 - "$BIN" <<'PY'
 import subprocess
@@ -90,41 +75,23 @@ echo "==> Testing '--' option terminator..."
 OUT_DASH=$("$BIN" -- echo hi </dev/null | tr -d '\r')
 [ "$OUT_DASH" = "hi" ]
 
-echo "==> Testing keycap theme presets (--tile-white / --tile-green)..."
-WHITE_OUT=$(printf 'سلام\n' | "$BIN" --tile-white | cat -v)
-GREEN_OUT=$(printf 'سلام\n' | "$BIN" --tile-green | cat -v)
-echo "$WHITE_OUT" | grep -q '\^\[\[97;40m'
-echo "$GREEN_OUT" | grep -q '\^\[\[92;40m'
-echo "$GREEN_OUT" | grep -q '\^\[\[30;102m'
-printf 'سلام\n' | "$BIN" --tile-white | grep -q $'\x1b\[0m'
+echo "==> Testing the two writing forms only..."
+BLOCK_OUT=$(printf 'سلام\n' | "$BIN" --block --color green | cat -v)
+STROKE_OUT=$(printf 'سلام\n' | "$BIN" --stroke --color cyan | cat -v)
+echo "$BLOCK_OUT" | grep -q '\^\[\[92;40m'
+echo "$STROKE_OUT" | grep -Fq '^[[96m'
+case "$STROKE_OUT" in *'^[[48;'*) echo "stroke must not emit a background" >&2; exit 1;; esac
+INVERSE_OUT=$(printf 'سلام\n' | "$BIN" --block --color inverse | cat -v)
+echo "$INVERSE_OUT" | grep -Fq '^[[30;102m'
+FILTER_OUT=$(printf 'سلام\n' | "$BIN" --filter)
+case "$FILTER_OUT" in *$'\x1b['*) echo "filter must stay uncoloured" >&2; exit 1;; esac
 
-echo "==> Testing cyan tile and text-only color modes..."
-CYAN_OUT=$(printf 'سلام\n' | "$BIN" --tile-cyan | cat -v)
-TEXT_OUT=$(printf 'سلام\n' | "$BIN" --text-color | cat -v)
-echo "$CYAN_OUT" | grep -Fq '^[[96;40m'
-echo "$TEXT_OUT" | grep -Fq '^[[92m'
-echo "$TEXT_OUT" | grep -Fq '^[[0m'
-LIME_OUT=$(printf 'سلام\n' | "$BIN" --tile-lime | cat -v)
-echo "$LIME_OUT" | grep -Fq '^[[92;40m'
-STROKE_OUT=$(printf 'سلام\n' | "$BIN" --stroke-green)
-[ "$STROKE_OUT" = "$(printf 'سلام\n' | "$BIN" --text-color)" ]
-case "$STROKE_OUT" in *$'\x1b[48;'*) echo "stroke mode must not set a background" >&2; exit 1;; esac
-
-echo "==> Testing --logical (typed order, no RTL reversal)..."
-python3 - "$BIN" <<'PY'
-import subprocess
-import sys
-
-binp = sys.argv[1]
-out = subprocess.run([binp, "--logical"], input="سلام من\n".encode(),
-                     stdout=subprocess.PIPE, check=True).stdout.decode().rstrip("\n")
-assert out.startswith("\ufeb2\ufefc\ufee1"), "logical order should start with mirrored س + لا + م"
-assert out[4:6] == "\ufee2\ufee7", "من should use mirrored final/initial forms"
-plain = subprocess.run([binp, "--filter"], input="سلام\n".encode(),
-                       stdout=subprocess.PIPE, check=True).stdout.decode().rstrip("\n")
-assert out != plain, "logical and visual output must differ"
-print("    logical order ok: %r" % out)
-PY
+echo "==> Testing colour validation..."
+set +e
+"$BIN" --color not-a-colour </dev/null >/dev/null 2>&1
+RC=$?
+set -e
+[ "$RC" -eq 2 ]
 
 echo "==> Testing unknown option reporting..."
 set +e
