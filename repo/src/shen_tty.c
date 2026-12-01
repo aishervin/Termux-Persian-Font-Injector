@@ -42,20 +42,28 @@ static void print_usage(const char *prog) {
   fprintf(stderr,
           "SHEN Termux Persian Font Injector (shen-tty)\n"
           "Usage:\n"
-          "  %s [--filter|-f] [--ansi-block|-a] [--braille] [--halfblock] [command [args...]]\n\n"
+          "  %s [--filter|-f] [--ansi-block|-a] [--braille] [--halfblock] "
+          "[--] [command [args...]]\n"
+          "  %s --help\n\n"
           "Modes:\n"
           "  (default)      Launch interactive PTY shell with live Persian RTL shaping\n"
           "  --filter       Filter stdin -> stdout into Presentation Forms + RTL (pair with SHEN-Persian-Blocks.ttf)\n"
           "  --ansi-block   Single-line inverted keycap tiles via ANSI reverse-video (works on stock fonts)\n"
           "  --braille      Multi-line Braille dot-matrix fallback\n"
           "  --halfblock    Multi-line Unicode half-block fallback\n",
-          prog);
+          prog, prog);
 }
 
 static void emit_ansi_tiles(const char *visual_utf8, size_t len, int has_nl,
                             FILE *out) {
-  uint32_t cps[1024];
-  size_t n = shen_utf8_decode(visual_utf8, len, cps, 1024);
+  size_t cap = len + 1; /* a codepoint is never shorter than one byte */
+  uint32_t *cps = (uint32_t *)malloc(cap * sizeof(uint32_t));
+  if (!cps) {
+    fwrite(visual_utf8, 1, len, out);
+    if (has_nl) fputc('\n', out);
+    return;
+  }
+  size_t n = shen_utf8_decode(visual_utf8, len, cps, cap);
   for (size_t i = 0; i < n; i++) {
     char buf[5];
     size_t blen = shen_utf8_encode_cp(cps[i], buf);
@@ -69,13 +77,18 @@ static void emit_ansi_tiles(const char *visual_utf8, size_t len, int has_nl,
       fwrite(buf, 1, blen, out);
     }
   }
+  free(cps);
   if (has_nl) fputc('\n', out);
 }
 
 static void emit_line(const char *line, size_t len, ShenRenderMode mode,
                       int has_nl, FILE *out) {
-  char shaped_buf[8192];
-  size_t shaped_len = shen_process_line(line, len, shaped_buf, sizeof(shaped_buf));
+  /* Bidirectional reordering can inflate UTF-8 output (e.g. 2-byte Persian
+   * letters become 3-byte presentation forms), so never cap at 8 KiB. */
+  size_t cap = len * 4 + 64;
+  char *shaped_buf = (char *)malloc(cap);
+  if (!shaped_buf) return;
+  size_t shaped_len = shen_process_line(line, len, shaped_buf, cap);
 
   if (mode == MODE_ANSI_TILE) {
     emit_ansi_tiles(shaped_buf, shaped_len, has_nl, out);
@@ -87,11 +100,25 @@ static void emit_line(const char *line, size_t len, ShenRenderMode mode,
     fwrite(shaped_buf, 1, shaped_len, out);
     if (has_nl) fputc('\n', out);
   }
+  free(shaped_buf);
+}
+
+static int grow_buffer(char **buf, size_t *cap, size_t need) {
+  if (need <= *cap) return 1;
+  size_t next = *cap ? *cap : 8192;
+  while (next < need) next *= 2;
+  char *nb = (char *)realloc(*buf, next);
+  if (!nb) return 0;
+  *buf = nb;
+  *cap = next;
+  return 1;
 }
 
 static int run_filter_mode(ShenRenderMode mode) {
-  char buf[8192];
+  size_t cap = 8192;
   size_t len = 0;
+  char *buf = (char *)malloc(cap);
+  if (!buf) return 1;
   int ch;
   while ((ch = fgetc(stdin)) != EOF) {
     if (ch == '\n') {
@@ -99,15 +126,15 @@ static int run_filter_mode(ShenRenderMode mode) {
       fflush(stdout);
       len = 0;
     } else {
-      if (len < sizeof(buf) - 1) {
-        buf[len++] = (char)ch;
-      }
+      if (!grow_buffer(&buf, &cap, len + 2)) break;
+      buf[len++] = (char)ch;
     }
   }
   if (len > 0) {
     emit_line(buf, len, mode, 0, stdout);
     fflush(stdout);
   }
+  free(buf);
   return 0;
 }
 
@@ -175,8 +202,19 @@ static int run_pty_mode(int argc, char **argv, int cmd_idx) {
   sigaction(SIGWINCH, &sa, NULL);
 
   int alt_screen = 0;
-  char line_acc[8192];
+  int stdin_open = 1;
+  size_t acc_cap = 8192;
   size_t acc_len = 0;
+  char *line_acc = (char *)malloc(acc_cap);
+  size_t shaped_cap = 8192;
+  char *shaped_buf = (char *)malloc(shaped_cap);
+  char scan_tail[8];
+  size_t scan_tail_len = 0;
+  if (!line_acc || !shaped_buf) {
+    free(line_acc);
+    free(shaped_buf);
+    return 1;
+  }
 
   while (1) {
     if (g_winch) {
@@ -188,9 +226,10 @@ static int run_pty_mode(int argc, char **argv, int cmd_idx) {
 
     fd_set rfds;
     FD_ZERO(&rfds);
-    FD_SET(STDIN_FILENO, &rfds);
+    if (stdin_open) FD_SET(STDIN_FILENO, &rfds);
     FD_SET(g_master_fd, &rfds);
-    int maxfd = (STDIN_FILENO > g_master_fd ? STDIN_FILENO : g_master_fd) + 1;
+    int maxfd =
+        (stdin_open && STDIN_FILENO > g_master_fd ? STDIN_FILENO : g_master_fd) + 1;
 
     int rc = select(maxfd, &rfds, NULL, NULL, NULL);
     if (rc < 0) {
@@ -198,15 +237,21 @@ static int run_pty_mode(int argc, char **argv, int cmd_idx) {
       break;
     }
 
-    if (FD_ISSET(STDIN_FILENO, &rfds)) {
+    if (stdin_open && FD_ISSET(STDIN_FILENO, &rfds)) {
       char inbuf[1024];
       ssize_t n = read(STDIN_FILENO, inbuf, sizeof(inbuf));
-      if (n <= 0) break;
-      ssize_t off = 0;
-      while (off < n) {
-        ssize_t w = write(g_master_fd, inbuf + off, (size_t)(n - off));
-        if (w <= 0) break;
-        off += w;
+      if (n <= 0) {
+        /* /dev/null, a closed pipe or a background job: stop polling stdin
+         * but keep draining the pty so `shen-tty <cmd> < /dev/null` still
+         * prints the child's output instead of exiting silently. */
+        stdin_open = 0;
+      } else {
+        ssize_t off = 0;
+        while (off < n) {
+          ssize_t w = write(g_master_fd, inbuf + off, (size_t)(n - off));
+          if (w <= 0) break;
+          off += w;
+        }
       }
     }
 
@@ -215,9 +260,19 @@ static int run_pty_mode(int argc, char **argv, int cmd_idx) {
       ssize_t n = read(g_master_fd, outbuf, sizeof(outbuf));
       if (n <= 0) break;
 
-      /* Detect alternate buffer switches used by vim / htop / nano */
-      if (shen_contains(outbuf, (size_t)n, "\x1b[?1049h", 8)) alt_screen = 1;
-      if (shen_contains(outbuf, (size_t)n, "\x1b[?1049l", 8)) alt_screen = 0;
+      /* Detect alternate buffer switches used by vim / htop / nano. The
+       * escape sequence can straddle two read() chunks, so scan the seam. */
+      {
+        char bridge[16];
+        size_t blen = scan_tail_len;
+        size_t take = (size_t)n < 8 ? (size_t)n : 8;
+        memcpy(bridge, scan_tail, scan_tail_len);
+        memcpy(bridge + blen, outbuf, take);
+        if (shen_contains(bridge, blen + take, "\x1b[?1049h", 8)) alt_screen = 1;
+        if (shen_contains(bridge, blen + take, "\x1b[?1049l", 8)) alt_screen = 0;
+        scan_tail_len = (size_t)n < 7 ? (size_t)n : 7;
+        memcpy(scan_tail, outbuf + (size_t)n - scan_tail_len, scan_tail_len);
+      }
 
       if (alt_screen) {
         if (acc_len > 0) {
@@ -234,10 +289,14 @@ static int run_pty_mode(int argc, char **argv, int cmd_idx) {
         if (c == '\n' || c == '\r') {
           if (acc_len > 0) {
             if (has_high_utf8(line_acc, acc_len)) {
-              char shaped[8192];
-              size_t slen =
-                  shen_process_line(line_acc, acc_len, shaped, sizeof(shaped));
-              fwrite(shaped, 1, slen, stdout);
+              size_t need = acc_len * 4 + 64;
+              if (need > shaped_cap && !grow_buffer(&shaped_buf, &shaped_cap, need)) {
+                fwrite(line_acc, 1, acc_len, stdout);
+              } else {
+                size_t slen = shen_process_line(line_acc, acc_len, shaped_buf,
+                                                shaped_cap);
+                fwrite(shaped_buf, 1, slen, stdout);
+              }
             } else {
               fwrite(line_acc, 1, acc_len, stdout);
             }
@@ -245,9 +304,8 @@ static int run_pty_mode(int argc, char **argv, int cmd_idx) {
           }
           fputc(c, stdout);
         } else {
-          if (acc_len < sizeof(line_acc) - 1) {
-            line_acc[acc_len++] = c;
-          }
+          if (!grow_buffer(&line_acc, &acc_cap, acc_len + 2)) continue;
+          line_acc[acc_len++] = c;
           /* Flush interactive prompts immediately when no UTF-8 RTL pending */
           if (i == n - 1 && !has_high_utf8(line_acc, acc_len)) {
             fwrite(line_acc, 1, acc_len, stdout);
@@ -263,6 +321,8 @@ static int run_pty_mode(int argc, char **argv, int cmd_idx) {
     fwrite(line_acc, 1, acc_len, stdout);
     fflush(stdout);
   }
+  free(line_acc);
+  free(shaped_buf);
 
   int status = 0;
   waitpid(pid, &status, 0);
@@ -290,6 +350,13 @@ int main(int argc, char **argv) {
     } else if (strcmp(argv[i], "--help") == 0 || strcmp(argv[i], "-h") == 0) {
       print_usage(argv[0]);
       return 0;
+    } else if (strcmp(argv[i], "--") == 0) {
+      if (i + 1 < argc) cmd_idx = i + 1;
+      break;
+    } else if (argv[i][0] == '-') {
+      fprintf(stderr, "%s: unknown option '%s'\n\n", argv[0], argv[i]);
+      print_usage(argv[0]);
+      return 2;
     } else {
       cmd_idx = i;
       break;

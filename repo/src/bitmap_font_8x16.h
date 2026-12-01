@@ -253,9 +253,12 @@ static inline const uint8_t *shen_find_bitmap(uint32_t cp) {
  */
 static inline void shen_render_braille_line(const char *visual_utf8, size_t len,
                                             FILE *out) {
-  uint32_t cps[1024];
-  size_t n = shen_utf8_decode(visual_utf8, len, cps, 1024);
+  size_t cap = len + 1;
+  uint32_t *cps = (uint32_t *)malloc(cap * sizeof(uint32_t));
+  if (!cps) return;
+  size_t n = shen_utf8_decode(visual_utf8, len, cps, cap);
   if (n == 0) {
+    free(cps);
     fputc('\n', out);
     return;
   }
@@ -286,14 +289,18 @@ static inline void shen_render_braille_line(const char *visual_utf8, size_t len,
     }
     fputc('\n', out);
   }
+  free(cps);
 }
 
 /* Render visual-order UTF-8 line into Half-Block (▀ ▄ █) pixel rows (1x2 pixels per cell). */
 static inline void shen_render_halfblock_line(const char *visual_utf8, size_t len,
                                               FILE *out) {
-  uint32_t cps[1024];
-  size_t n = shen_utf8_decode(visual_utf8, len, cps, 1024);
+  size_t cap = len + 1;
+  uint32_t *cps = (uint32_t *)malloc(cap * sizeof(uint32_t));
+  if (!cps) return;
+  size_t n = shen_utf8_decode(visual_utf8, len, cps, cap);
   if (n == 0) {
+    free(cps);
     fputc('\n', out);
     return;
   }
@@ -315,6 +322,7 @@ static inline void shen_render_halfblock_line(const char *visual_utf8, size_t le
     }
     fputc('\n', out);
   }
+  free(cps);
 }
 
 #endif
