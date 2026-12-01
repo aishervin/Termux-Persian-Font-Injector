@@ -126,7 +126,10 @@ export default function App() {
     }
   };
 
-  const cliCommand = `printf '%s\\n' '${inputText}' | shen-tty ${renderMode === 'ansi_tile' ? '--ansi-block' : renderMode === 'tile_cyan' ? '--tile-cyan' : renderMode === 'tile_lime' ? '--tile-lime' : renderMode === 'text_color' ? '--text-color' : '--filter'}`;
+  /* The preview replaces spaces with ZWNJ, so show the exact same text in the
+   * copyable command — otherwise pasting it would reintroduce empty tiles. */
+  const cliText = inputText.replace(/ /g, '\u200c');
+  const cliCommand = `printf '%s\\n' '${cliText}' | shen-tty ${renderMode === 'ansi_tile' ? '--ansi-block' : renderMode === 'tile_cyan' ? '--tile-cyan' : renderMode === 'tile_lime' ? '--tile-lime' : renderMode === 'text_color' ? '--text-color' : '--filter'}`;
 
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col overflow-x-hidden">
