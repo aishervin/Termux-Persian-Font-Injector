@@ -421,7 +421,7 @@ sys.exit(1 if stale else 0)"
 
 clean:
 	rm -rf build
-`,be='# SHΞN™ Termux Persian Font Injector\n\n> حل همیشگی مشکل نمایش و تایپ فارسی در ترمینال Termux (اندروید) و ترمینال‌های لینوکسی — ترکیبی از **فونت کاشی مربعی (`Block Tiles`)**، **فونت مونو بدون شکاف (`Clean Mono`)**، **موتور PTY BiDi/Shaping** و **حالت بلوک تک‌خطی ANSI (`--ansi-block`)**.\n\n---\n\n## Why Font Alone Isn\'t Enough / چرا فونت به‌تنهایی کافی نیست؟\n\nStandard terminal emulators (including stock Termux) render characters cell-by-cell from left to right on a strict monospace grid without running Unicode Bidirectional (BiDi) reordering or Arabic/Persian contextual shaping (`Initial / Medial / Final / Isolated`). As a result, `"سلام"` prints reversed and disconnected (`م ا ل س`).\n\n**SHΞN™ Termux Persian Font Injector** solves all three layers in one installable package:\n\n1. **Negative-Squared Block-Tile Font (`SHEN-Persian-Blocks.ttf`)**: Inspired by `🅷🅴🅻🅻🅾 🆆🅾🆁🅻🅳`, every Persian letter form (`U+FB50–U+FDFF`, `U+FE70–U+FEFF`) is carved inside a 1-cell chamfered square keycap tile in **one single terminal row**.\n2. **Zero-Gap Clean Mono Font (`SHEN-Persian-Mono.ttf`)**: `1024 UPEM` edge-to-edge (`pad_x = 0, pixel_w = 64`) positive-stroke monospace font so connected Initial/Medial/Final strokes weld seamlessly across adjacent cells.\n3. **Real-Time PTY Wrapper (`shen-tty`) + Stock Fallbacks**: Preserves ANSI escape codes and alternate buffers (`vim`, `htop`, `nano`), handles Lam-Alef ligatures and BiDi reordering, and includes `--tile-white` (white keycap / black letter), `--tile-green`, `--tile-cyan` (cyan tile), `--text-color` (colored text, no tile/background), `--logical` (keep typed order with mirrored initial/final forms), `--ansi-block`, `--braille`, and `--halfblock` modes.\n\n---\n\n## Quick Install in Termux / نصب سریع در ترموکس\n\n```bash\ncurl -fsSL https://raw.githubusercontent.com/aishervin/Termux-Persian-Font-Injector/main/install.sh | bash\n```\n\nOr build a `.deb` package:\n\n```bash\nmake deb\npkg install ./build/shen-persian-injector_*.deb\n```\n\n---\n\n## Usage / نحوه استفاده\n\n```bash\n# Start interactive shell with live Persian RTL\nshen-tty\n\n# Switch Termux font between Block Tiles and Zero-Gap Clean Mono\nshen-font blocks\nshen-font mono\nshen-font restore\n\n# Filter any command output\necho "سلام دنیا! Test 123" | shen-tty --filter\n\n# Single-line inverted block tiles on stock terminal fonts\necho "سلام ترموکس" | shen-tty --ansi-block\n\n# Two keycap presets for SHEN-Persian-Blocks.ttf\necho "سلام ترموکس" | shen-tty --tile-white   # white tile, black letter\necho "سلام ترموکس" | shen-tty --tile-green   # black tile, neon-green letter\necho "سلام ترموکس" | shen-tty --logical --tile-white  # keep typed order\necho "سلام ترموکس" | shen-tty --tile-cyan    # cyan tile\necho "سلام ترموکس" | shen-tty --text-color   # colored text, no tile\n```\n\n---\n\n## Live Workbench\n\n[https://aishervin.github.io/Termux-Persian-Font-Injector/](https://aishervin.github.io/Termux-Persian-Font-Injector/)\n\n## License\n\nMIT License — SHΞN™\n',xe=`#!/bin/sh
+`,be='# SHΞN™ Termux Persian Font Injector\n\n> حل همیشگی مشکل نمایش و تایپ فارسی در ترمینال Termux (اندروید) و ترمینال‌های لینوکسی — ترکیبی از **فونت کاشی مربعی (`Block Tiles`)**، **فونت مونو بدون شکاف (`Clean Mono`)**، **موتور PTY BiDi/Shaping** و **حالت بلوک تک‌خطی ANSI (`--ansi-block`)**.\n\n---\n\n## Why Font Alone Isn\'t Enough / چرا فونت به‌تنهایی کافی نیست؟\n\nStandard terminal emulators (including stock Termux) render characters cell-by-cell from left to right on a strict monospace grid without running Unicode Bidirectional (BiDi) reordering or Arabic/Persian contextual shaping (`Initial / Medial / Final / Isolated`). As a result, `"سلام"` prints reversed and disconnected (`م ا ل س`).\n\n**SHΞN™ Termux Persian Font Injector** solves all three layers in one installable package:\n\n1. **Negative-Squared Block-Tile Font (`SHEN-Persian-Blocks.ttf`)**: Inspired by `🅷🅴🅻🅻🅾 🆆🅾🆁🅻🅳`, every Persian letter form (`U+FB50–U+FDFF`, `U+FE70–U+FEFF`) is carved inside a 1-cell chamfered square keycap tile in **one single terminal row**.\n2. **Zero-Gap Clean Mono Font (`SHEN-Persian-Mono.ttf`)**: `1024 UPEM` edge-to-edge (`pad_x = 0, pixel_w = 64`) positive-stroke monospace font so connected Initial/Medial/Final strokes weld seamlessly across adjacent cells.\n3. **Real-Time PTY Wrapper (`shen-tty`) + Stock Fallbacks**: Preserves ANSI escape codes and alternate buffers (`vim`, `htop`, `nano`), handles Lam-Alef ligatures and BiDi reordering, and includes `--tile-white` (white keycap / black letter), `--tile-green` (black tile / green letter), `--tile-lime` (green tile / black letter), `--tile-cyan` (cyan tile), `--text-color` (colored text, no tile/background), `--logical` (keep typed order with mirrored initial/final forms), `--ansi-block`, `--braille`, and `--halfblock` modes.\n\n---\n\n## Quick Install in Termux / نصب سریع در ترموکس\n\n```bash\ncurl -fsSL https://raw.githubusercontent.com/aishervin/Termux-Persian-Font-Injector/main/install.sh | bash\n```\n\nOr build a `.deb` package:\n\n```bash\nmake deb\npkg install ./build/shen-persian-injector_*.deb\n```\n\n---\n\n## Usage / نحوه استفاده\n\n```bash\n# Start interactive shell with live Persian RTL\nshen-tty\n\n# Switch Termux font between Block Tiles and Zero-Gap Clean Mono\nshen-font blocks\nshen-font mono\nshen-font restore\n\n# Filter any command output\necho "سلام دنیا! Test 123" | shen-tty --filter\n\n# Single-line inverted block tiles on stock terminal fonts\necho "سلام ترموکس" | shen-tty --ansi-block\n\n# Two keycap presets for SHEN-Persian-Blocks.ttf\necho "سلام ترموکس" | shen-tty --tile-white   # white tile, black letter\necho "سلام ترموکس" | shen-tty --tile-green   # black tile, neon-green letter\necho "سلام ترموکس" | shen-tty --logical --tile-white  # keep typed order\necho "سلام ترموکس" | shen-tty --tile-lime    # green tile, black letter\necho "سلام ترموکس" | shen-tty --tile-cyan    # cyan tile\necho "سلام ترموکس" | shen-tty --text-color   # colored text, no tile\n```\n\n---\n\n## Live Workbench\n\n[https://aishervin.github.io/Termux-Persian-Font-Injector/](https://aishervin.github.io/Termux-Persian-Font-Injector/)\n\n## License\n\nMIT License — SHΞN™\n',xe=`#!/bin/sh
 # Re-exec under bash: /usr/bin/env does not exist on Termux/Android.
 if [ -z "\${BASH_VERSION:-}" ]; then exec bash "$0" "$@"; fi
 set -euo pipefail
@@ -3143,7 +3143,8 @@ typedef enum {
   MODE_TILE_WHITE = 4,
   MODE_TILE_GREEN = 5,
   MODE_TILE_CYAN = 6,
-  MODE_TEXT_COLOR = 7
+  MODE_TEXT_COLOR = 7,
+  MODE_TILE_LIME = 8
 } ShenRenderMode;
 
 static volatile sig_atomic_t g_winch = 0;
@@ -3167,7 +3168,7 @@ static void print_usage(const char *prog) {
   fprintf(stderr,
           "SHEN Termux Persian Font Injector (shen-tty)\\n"
           "Usage:\\n"
-          "  %s [--filter|-f] [--logical] [--tile-white|-w] [--tile-green|-g] [--tile-cyan] "
+          "  %s [--filter|-f] [--logical] [--tile-white|-w] [--tile-green|-g] [--tile-lime] [--tile-cyan] "
           "[--text-color] [--ansi-block|-a] [--braille] [--halfblock] "
           "[--] [command [args...]]\\n"
           "  %s --help\\n\\n"
@@ -3178,6 +3179,7 @@ static void print_usage(const char *prog) {
           "  --tile-white   White keycap tile, black letter (SHEN-Persian-Blocks.ttf)\\n"
           "  --tile-green   Black keycap tile, neon-green letter (SHEN-Persian-Blocks.ttf)\\n"
           "  --tile-cyan    Cyan keycap tile, black letter (SHEN-Persian-Blocks.ttf)\\n"
+          "  --tile-lime    Green keycap tile, black letter (SHEN-Persian-Blocks.ttf)\\n"
           "  --text-color   Foreground-only colour, no background (pair with shen-font mono for text without tiles)\\n"
           "  --ansi-block   Single-line inverted keycap tiles via ANSI reverse-video (works on stock fonts)\\n"
           "  --braille      Multi-line Braille dot-matrix fallback\\n"
@@ -3256,8 +3258,9 @@ static void emit_tile_theme(const char *visual_utf8, size_t len, int has_nl,
   if (has_nl) fputc('\\n', out);
 }
 
-static void emit_cyan_tiles(const char *visual_utf8, size_t len, int has_nl, FILE *out) {
-  fputs("\\x1b[96;40m", out);
+static void emit_solid_tiles(const char *visual_utf8, size_t len, int has_nl,
+                             FILE *out, const char *sgr) {
+  fputs(sgr, out);
   fwrite(visual_utf8, 1, len, out);
   fputs("\\x1b[0m", out);
   if (has_nl) fputc('\\n', out);
@@ -3286,10 +3289,11 @@ static void emit_line(const char *line, size_t len, ShenRenderMode mode,
   if (!shaped_buf) return;
   size_t shaped_len = shen_shape_line(line, len, shaped_buf, cap);
 
-  if (mode == MODE_TEXT_COLOR) {
+  if (mode == MODE_TILE_CYAN || mode == MODE_TILE_LIME) {
+    emit_solid_tiles(shaped_buf, shaped_len, has_nl, out,
+                     mode == MODE_TILE_CYAN ? "\\x1b[96;40m" : "\\x1b[92;40m");
+  } else if (mode == MODE_TEXT_COLOR) {
     emit_text_color(shaped_buf, shaped_len, has_nl, out);
-  } else if (mode == MODE_TILE_CYAN) {
-    emit_cyan_tiles(shaped_buf, shaped_len, has_nl, out);
   } else if (mode == MODE_ANSI_TILE) {
     emit_ansi_tiles(shaped_buf, shaped_len, has_nl, out);
   } else if (mode == MODE_TILE_WHITE || mode == MODE_TILE_GREEN) {
@@ -3550,6 +3554,9 @@ int main(int argc, char **argv) {
     } else if (strcmp(argv[i], "--tile-green") == 0 || strcmp(argv[i], "-g") == 0) {
       filter_mode = 1;
       render_mode = MODE_TILE_GREEN;
+    } else if (strcmp(argv[i], "--tile-lime") == 0) {
+      filter_mode = 1;
+      render_mode = MODE_TILE_LIME;
     } else if (strcmp(argv[i], "--tile-cyan") == 0) {
       filter_mode = 1;
       render_mode = MODE_TILE_CYAN;
@@ -4056,6 +4063,9 @@ TEXT_OUT=$(printf 'سلام\\n' | "$BIN" --text-color | cat -v)
 echo "$CYAN_OUT" | grep -Fq '^[[96;40m'
 echo "$TEXT_OUT" | grep -Fq '^[[92m'
 echo "$TEXT_OUT" | grep -Fq '^[[0m'
+LIME_OUT=$(printf 'سلام\\n' | "$BIN" --tile-lime | cat -v)
+echo "$LIME_OUT" | grep -Fq '^[[92;40m'
+
 echo "==> Testing --logical (typed order, no RTL reversal)..."
 python3 - "$BIN" <<'PY'
 import subprocess
