@@ -2838,17 +2838,26 @@ static void emit_tile_theme(const char *visual_utf8, size_t len, int has_nl,
   }
   size_t n = shen_utf8_decode(visual_utf8, len, cps, cap);
   const char *normal = green ? "\\x1b[92;40m" : "\\x1b[97;40m";
-  const char *tile = green ? "\\x1b[30;102m" : "\\x1b[97;40m";
+  const char *tile = "\\x1b[30;102m";
   fputs(normal, out);
-  for (size_t i = 0; i < n; i++) {
-    char buf[5];
-    size_t blen = shen_utf8_encode_cp(cps[i], buf);
-    if (cps[i] == ' ' || cps[i] == '\\t' || !shen_is_rtl_cp(cps[i])) {
+  if (green) {
+    int in_tile = 0;
+    for (size_t i = 0; i < n; i++) {
+      char buf[5];
+      size_t blen = shen_utf8_encode_cp(cps[i], buf);
+      int want_tile =
+          cps[i] != ' ' && cps[i] != '\\t' && shen_is_rtl_cp(cps[i]);
+      if (want_tile != in_tile) {
+        fputs(want_tile ? tile : normal, out);
+        in_tile = want_tile;
+      }
       fwrite(buf, 1, blen, out);
-    } else {
-      fputs(tile, out);
+    }
+  } else {
+    for (size_t i = 0; i < n; i++) {
+      char buf[5];
+      size_t blen = shen_utf8_encode_cp(cps[i], buf);
       fwrite(buf, 1, blen, out);
-      fputs(normal, out);
     }
   }
   fputs("\\x1b[0m", out);
