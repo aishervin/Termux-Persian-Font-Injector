@@ -104,6 +104,21 @@ TEXT_OUT=$(printf 'سلام\n' | "$BIN" --text-color | cat -v)
 echo "$CYAN_OUT" | grep -Fq '^[[96;40m'
 echo "$TEXT_OUT" | grep -Fq '^[[92m'
 echo "$TEXT_OUT" | grep -Fq '^[[0m'
+echo "==> Testing --logical (typed order, no RTL reversal)..."
+python3 - "$BIN" <<'PY'
+import subprocess
+import sys
+
+binp = sys.argv[1]
+out = subprocess.run([binp, "--logical"], input="سلام\n".encode(),
+                     stdout=subprocess.PIPE, check=True).stdout.decode().rstrip("\n")
+assert out.startswith("\ufeb3\ufefc\ufee1"), "logical order should start with س + لا + م"
+plain = subprocess.run([binp, "--filter"], input="سلام\n".encode(),
+                       stdout=subprocess.PIPE, check=True).stdout.decode().rstrip("\n")
+assert out != plain, "logical and visual output must differ"
+print("    logical order ok: %r" % out)
+PY
+
 echo "==> Testing unknown option reporting..."
 set +e
 ERR_MSG=$("$BIN" --definitely-not-an-option 2>&1 >/dev/null)

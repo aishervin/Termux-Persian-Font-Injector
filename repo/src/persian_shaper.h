@@ -312,8 +312,9 @@ static inline size_t shen_bidi_visual_order(const uint32_t *shaped, size_t len,
 }
 
 /* Process a single line (without trailing \n), preserving ANSI CSI sequences */
-static inline size_t shen_process_line(const char *line, size_t len,
-                                       char *out_utf8, size_t out_cap) {
+static inline size_t shen_process_line_ex(const char *line, size_t len,
+                                          char *out_utf8, size_t out_cap,
+                                          int visual_order) {
   /* Fast path: pure ASCII with no high-bit UTF-8 bytes */
   int has_utf8 = 0;
   for (size_t i = 0; i < len; i++) {
@@ -366,7 +367,16 @@ static inline size_t shen_process_line(const char *line, size_t len,
     size_t seg_len = pos - seg_start;
     size_t cp_len = shen_utf8_decode(line + seg_start, seg_len, raw_cp, len + 4);
     size_t sh_len = shen_shape_logical(raw_cp, cp_len, shaped_cp, len + 4);
-    size_t vis_len = shen_bidi_visual_order(shaped_cp, sh_len, visual_cp, len + 4);
+    /* visual_order = 1: LTR-grid visual order (default RTL terminal layout).
+     * visual_order = 0: keep the logical (typed) order, so a long sentence is
+     * never read back-to-front and never wraps clause-by-clause in reverse. */
+    size_t vis_len;
+    if (visual_order) {
+      vis_len = shen_bidi_visual_order(shaped_cp, sh_len, visual_cp, len + 4);
+    } else {
+      vis_len = sh_len < len + 4 ? sh_len : len + 4;
+      memcpy(visual_cp, shaped_cp, vis_len * sizeof(uint32_t));
+    }
     for (size_t k = 0; k < vis_len; k++) {
       if (written + 4 >= out_cap) break;
       written += shen_utf8_encode_cp(visual_cp[k], out_utf8 + written);
@@ -377,6 +387,19 @@ static inline size_t shen_process_line(const char *line, size_t len,
   free(shaped_cp);
   free(visual_cp);
   return written;
+}
+
+/* Default: full RTL visual reordering (correct on a classic terminal grid). */
+static inline size_t shen_process_line(const char *line, size_t len,
+                                       char *out_utf8, size_t out_cap) {
+  return shen_process_line_ex(line, len, out_utf8, out_cap, 1);
+}
+
+/* Logical order: letters keep the order they were typed in.  Handy when the
+ * sentence is longer than the terminal width — wrapping then stays in order. */
+static inline size_t shen_process_line_logical(const char *line, size_t len,
+                                               char *out_utf8, size_t out_cap) {
+  return shen_process_line_ex(line, len, out_utf8, out_cap, 0);
 }
 
 #endif

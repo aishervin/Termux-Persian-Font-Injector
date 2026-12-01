@@ -27,6 +27,7 @@ typedef enum {
 } ShenRenderMode;
 
 static volatile sig_atomic_t g_winch = 0;
+static int g_logical_order = 0;
 static int g_master_fd = -1;
 static struct termios g_orig_termios;
 static int g_termios_saved = 0;
@@ -46,13 +47,14 @@ static void print_usage(const char *prog) {
   fprintf(stderr,
           "SHEN Termux Persian Font Injector (shen-tty)\n"
           "Usage:\n"
-          "  %s [--filter|-f] [--tile-white|-w] [--tile-green|-g] [--tile-cyan] "
+          "  %s [--filter|-f] [--logical] [--tile-white|-w] [--tile-green|-g] [--tile-cyan] "
           "[--text-color] [--ansi-block|-a] [--braille] [--halfblock] "
           "[--] [command [args...]]\n"
           "  %s --help\n\n"
           "Modes:\n"
           "  (default)      Launch interactive PTY shell with live Persian RTL shaping\n"
           "  --filter       Filter stdin -> stdout into Presentation Forms + RTL (pair with SHEN-Persian-Blocks.ttf)\n"
+          "  --logical      Keep the typed letter order (no RTL reversal; long lines never wrap backwards)\n"
           "  --tile-white   White keycap tile, black letter (SHEN-Persian-Blocks.ttf)\n"
           "  --tile-green   Black keycap tile, neon-green letter (SHEN-Persian-Blocks.ttf)\n"
           "  --tile-cyan    Cyan keycap tile, black letter (SHEN-Persian-Blocks.ttf)\n"
@@ -149,6 +151,12 @@ static void emit_text_color(const char *visual_utf8, size_t len, int has_nl, FIL
   if (has_nl) fputc('\n', out);
 }
 
+static inline size_t shen_shape_line(const char *line, size_t len, char *out,
+                                     size_t cap) {
+  return g_logical_order ? shen_process_line_logical(line, len, out, cap)
+                         : shen_process_line(line, len, out, cap);
+}
+
 static void emit_line(const char *line, size_t len, ShenRenderMode mode,
                       int has_nl, FILE *out) {
   /* Bidirectional reordering can inflate UTF-8 output (e.g. 2-byte Persian
@@ -156,7 +164,7 @@ static void emit_line(const char *line, size_t len, ShenRenderMode mode,
   size_t cap = len * 4 + 64;
   char *shaped_buf = (char *)malloc(cap);
   if (!shaped_buf) return;
-  size_t shaped_len = shen_process_line(line, len, shaped_buf, cap);
+  size_t shaped_len = shen_shape_line(line, len, shaped_buf, cap);
 
   if (mode == MODE_TEXT_COLOR) {
     emit_text_color(shaped_buf, shaped_len, has_nl, out);
@@ -368,8 +376,8 @@ static int run_pty_mode(int argc, char **argv, int cmd_idx) {
               if (need > shaped_cap && !grow_buffer(&shaped_buf, &shaped_cap, need)) {
                 fwrite(line_acc, 1, acc_len, stdout);
               } else {
-                size_t slen = shen_process_line(line_acc, acc_len, shaped_buf,
-                                                shaped_cap);
+                size_t slen = shen_shape_line(line_acc, acc_len, shaped_buf,
+                                              shaped_cap);
                 fwrite(shaped_buf, 1, slen, stdout);
               }
             } else {
@@ -411,6 +419,10 @@ int main(int argc, char **argv) {
 
   for (int i = 1; i < argc; i++) {
     if (strcmp(argv[i], "--filter") == 0 || strcmp(argv[i], "-f") == 0) {
+      filter_mode = 1;
+    } else if (strcmp(argv[i], "--logical") == 0 ||
+               strcmp(argv[i], "--no-reverse") == 0) {
+      g_logical_order = 1;
       filter_mode = 1;
     } else if (strcmp(argv[i], "--tile-white") == 0 || strcmp(argv[i], "-w") == 0) {
       filter_mode = 1;
