@@ -1,4 +1,6 @@
-#!/usr/bin/env bash
+#!/bin/sh
+# Re-exec under bash: /usr/bin/env does not exist on Termux/Android.
+if [ -z "${BASH_VERSION:-}" ]; then exec bash "$0" "$@"; fi
 set -euo pipefail
 
 REPO_URL="https://github.com/aishervin/Termux-Persian-Font-Injector.git"

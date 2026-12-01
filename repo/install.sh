@@ -1,4 +1,6 @@
-#!/usr/bin/env bash
+#!/bin/sh
+# Re-exec under bash: /usr/bin/env does not exist on Termux/Android.
+if [ -z "${BASH_VERSION:-}" ]; then exec bash "$0" "$@"; fi
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -59,39 +61,9 @@ fi
 [ -f "$REPO_DIR/assets/SHEN-Persian-Blocks.ttf" ] && install -m 644 "$REPO_DIR/assets/SHEN-Persian-Blocks.ttf" "$PREFIX_DIR/share/shen-persian/SHEN-Persian-Blocks.ttf"
 [ -f "$REPO_DIR/assets/SHEN-Persian-Mono.ttf" ] && install -m 644 "$REPO_DIR/assets/SHEN-Persian-Mono.ttf" "$PREFIX_DIR/share/shen-persian/SHEN-Persian-Mono.ttf"
 
-cat > "$PREFIX_DIR/bin/shen-font" <<EOF
-#!/usr/bin/env bash
-set -euo pipefail
-SHARE_DIR="$PREFIX_DIR/share/shen-persian"
-TERMUX_DIR="\$HOME/.termux"
-mkdir -p "\$TERMUX_DIR"
-case "\${1:-status}" in
-  blocks)
-    cp "\$SHARE_DIR/SHEN-Persian-Blocks.ttf" "\$TERMUX_DIR/font.ttf"
-    command -v termux-reload-settings >/dev/null 2>&1 && termux-reload-settings || true
-    echo "Active Termux font -> SHEN-Persian-Blocks.ttf"
-    ;;
-  mono)
-    cp "\$SHARE_DIR/SHEN-Persian-Mono.ttf" "\$TERMUX_DIR/font.ttf"
-    command -v termux-reload-settings >/dev/null 2>&1 && termux-reload-settings || true
-    echo "Active Termux font -> SHEN-Persian-Mono.ttf"
-    ;;
-  restore)
-    if [ -f "\$TERMUX_DIR/font.ttf.shen-backup" ]; then
-      cp "\$TERMUX_DIR/font.ttf.shen-backup" "\$TERMUX_DIR/font.ttf"
-      command -v termux-reload-settings >/dev/null 2>&1 && termux-reload-settings || true
-      echo "Restored backup font from ~/.termux/font.ttf.shen-backup"
-    else
-      echo "No backup font found at ~/.termux/font.ttf.shen-backup" >&2
-      exit 1
-    fi
-    ;;
-  *)
-    echo "Usage: shen-font {blocks|mono|restore}"
-    ;;
-esac
-EOF
-chmod 755 "$PREFIX_DIR/bin/shen-font"
+install -m 755 "$REPO_DIR/termux-pkg/shen-font" "$PREFIX_DIR/bin/shen-font"
+chmod 644 "$PREFIX_DIR/share/shen-persian/SHEN-Persian-Blocks.ttf" 2>/dev/null || true
+chmod 644 "$PREFIX_DIR/share/shen-persian/SHEN-Persian-Mono.ttf" 2>/dev/null || true
 
 if [ "$IS_TERMUX" -eq 1 ]; then
   mkdir -p "$HOME/.termux"

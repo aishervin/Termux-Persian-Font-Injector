@@ -1,0 +1,77 @@
+#!/bin/sh
+# SHEN™ Termux Persian Font Injector — font switcher
+#
+# Installed as $PREFIX/bin/shen-font. Works on Termux (Android) and on plain
+# Linux terminals that still honour ~/.termux/font.ttf, e.g. Termux:X11 forks.
+set -eu
+
+SELF_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+SHARE_DIR=${SHEN_SHARE_DIR:-$SELF_DIR/../share/shen-persian}
+if [ ! -d "$SHARE_DIR" ]; then
+  SHARE_DIR=/data/data/com.termux/files/usr/share/shen-persian
+fi
+
+TERMUX_DIR=${TERMUX_FONT_DIR:-$HOME/.termux}
+ACTIVE=$TERMUX_DIR/font.ttf
+BACKUP=$ACTIVE.shen-backup
+
+usage() {
+  echo "Usage: shen-font {blocks|mono|restore|status}" >&2
+}
+
+reload_settings() {
+  if command -v termux-reload-settings >/dev/null 2>&1; then
+    termux-reload-settings >/dev/null 2>&1 || true
+  fi
+}
+
+backup_once() {
+  if [ -f "$ACTIVE" ] && [ ! -f "$BACKUP" ]; then
+    cp "$ACTIVE" "$BACKUP"
+    echo "Backed up current font -> $BACKUP"
+  fi
+}
+
+switch_to() {
+  name=$1
+  src=$SHARE_DIR/$name
+  if [ ! -f "$src" ]; then
+    echo "shen-font: missing font file: $src" >&2
+    exit 1
+  fi
+  mkdir -p "$TERMUX_DIR"
+  backup_once
+  cp "$src" "$ACTIVE"
+  reload_settings
+  echo "Active Termux font -> $name"
+}
+
+case "${1:-status}" in
+  blocks) switch_to SHEN-Persian-Blocks.ttf ;;
+  mono) switch_to SHEN-Persian-Mono.ttf ;;
+  restore)
+    if [ -f "$BACKUP" ]; then
+      cp "$BACKUP" "$ACTIVE"
+      reload_settings
+      echo "Restored backup font from $BACKUP"
+    else
+      echo "No backup font found at $BACKUP" >&2
+      exit 1
+    fi
+    ;;
+  status)
+    if [ ! -f "$ACTIVE" ]; then
+      echo "No active Termux font at $ACTIVE" >&2
+      exit 1
+    fi
+    for name in SHEN-Persian-Blocks.ttf SHEN-Persian-Mono.ttf; do
+      if [ -f "$SHARE_DIR/$name" ] && cmp -s "$ACTIVE" "$SHARE_DIR/$name" 2>/dev/null; then
+        echo "Active Termux font -> $name"
+        exit 0
+      fi
+    done
+    echo "Active Termux font -> custom ($ACTIVE)"
+    ;;
+  -h|--help|help) usage ;;
+  *) usage; exit 2 ;;
+esac
