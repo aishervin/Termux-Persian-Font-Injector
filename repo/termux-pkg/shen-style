@@ -127,8 +127,9 @@ echo "SHΞN™ style — current: form=$FORM colour=$COLOR"
 echo
 echo "Choose one of the two writing forms (live samples):"
 read -r TBG TFG <<< "$(tile_pair "$COLOR")"
-printf ' 1)BlockTiles→\033[%s;%sm%s\033[0m\n' "$TBG" "$TFG" 'سلام'
-printf ' 2)StrokeOnly→\033[%sm%s\033[0m\n' "$(stroke_fg "$COLOR")" 'سلام'
+SHAPED=$(printf 'سلام\n' | shen-tty --filter)
+printf ' 1)BlockTiles→\033[%s;%sm%s\033[0m\n' "$TBG" "$TFG" "$SHAPED"
+printf ' 2)StrokeOnly→\033[%sm%s\033[0m\n' "$(stroke_fg "$COLOR")" "$SHAPED"
 echo ' (coloured tile / only coloured letters)'
 echo
 while true; do
@@ -150,7 +151,8 @@ printf '  '
 for i in "${!NAMES[@]}"; do
   printf '%d:' "$((i + 1))"
   read -r TBG TFG <<< "$(tile_pair "${NAMES[$i]}")"
-  printf '\033[%s;%smس\033[0m' "$TBG" "$TFG"
+  SWATCH=$(printf 'س\n' | shen-tty --filter)
+  printf '\033[%s;%sm%s\033[0m' "$TBG" "$TFG" "$SWATCH"
 done
 printf '\n'
 printf '  '
