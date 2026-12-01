@@ -7,6 +7,10 @@ echo "==> Testing pure ASCII passthrough..."
 OUT_ASCII=$(printf 'hello termux 123\n' | "$BIN" --filter)
 [ "$OUT_ASCII" = "hello termux 123" ]
 
+echo "==> Testing shell punctuation passthrough (no fallback glyphs)..."
+OUT_PUNCT=$(printf '%s\n' '?"#%&()*+,-;<=>@[\]^_`{|}~$' | "$BIN" --filter)
+[ "$OUT_PUNCT" = '?"#%&()*+,-;<=>@[\]^_`{|}~$' ]
+
 echo "==> Testing Persian shaping + Lam-Alef ligature + RTL (سلام)..."
 OUT_FA=$(printf 'سلام\n' | "$BIN" --filter)
 # Logical: س(FEB3) + لا(FEFC) + م(FEE1) -> Visual RTL: م(FEE1) لا(FEFC) س(FEB3)
@@ -22,6 +26,11 @@ echo "==> Testing mixed Persian + LTR number preservation..."
 OUT_MIX=$(printf 'تست 123\n' | "$BIN" --filter)
 echo "$OUT_MIX" | grep -q "123"
 
+echo "==> Testing ZWNJ breaks joining (می‌خواهم)..."
+OUT_ZWNJ=$(python3 -c "import sys; sys.stdout.write('می\u200cخواهم\n')" | "$BIN" --filter)
+EXPECTED_ZWNJ=$(python3 -c "print('\uFEE2\uFEEB\uFE8D\uFEEE\uFEA7\uFBFD\uFEE3', end='')")
+[ "$OUT_ZWNJ" = "$EXPECTED_ZWNJ" ]
+
 echo "==> Testing single-line ANSI block tiles (--ansi-block)..."
 OUT_ANSI=$(printf 'سلام\n' | "$BIN" --ansi-block)
 ANSI_LINES=$(printf '%s\n' "$OUT_ANSI" | wc -l)
@@ -36,5 +45,57 @@ echo "==> Testing Half-Block pixel mode (--halfblock)..."
 OUT_HALF=$(printf 'سلام\n' | "$BIN" --halfblock)
 HALF_LINES=$(printf '%s\n' "$OUT_HALF" | wc -l)
 [ "$HALF_LINES" -eq 6 ]
+
+echo "==> Testing long-line handling (no 8 KiB truncation)..."
+python3 - "$BIN" <<'PY'
+import subprocess
+import sys
+
+binp = sys.argv[1]
+line = ("سلام دنیا " * 500).rstrip()
+out = subprocess.run([binp, "--filter"], input=(line + "\n").encode(),
+                     stdout=subprocess.PIPE, check=True).stdout
+assert b"\xef\xbf\xbd" not in out, "output contains U+FFFD (partial UTF-8 cut)"
+assert len(out) > 10000, "output truncated at %d bytes" % len(out)
+assert out.count(b"\n") == 1, "unexpected line count"
+print("    long line ok: %d bytes" % len(out))
+PY
+
+echo "==> Testing UTF-8 boundary safety (byte-at-a-time stdin)..."
+python3 - "$BIN" <<'PY'
+import subprocess
+import sys
+
+binp = sys.argv[1]
+payload = "سلام دنیا".encode()
+p = subprocess.Popen([binp, "--filter"], stdin=subprocess.PIPE,
+                     stdout=subprocess.PIPE)
+for byte in payload:
+    p.stdin.write(bytes([byte]))
+    p.stdin.flush()
+p.stdin.close()
+chunked = p.stdout.read()
+p.wait()
+plain = subprocess.run([binp, "--filter"], input=payload,
+                       stdout=subprocess.PIPE, check=True).stdout
+assert chunked == plain, "byte-split input changed the shaped output"
+print("    byte-split ok: %d bytes" % len(chunked))
+PY
+
+echo "==> Testing non-TTY command mode (shen-tty CMD < /dev/null)..."
+OUT_CMD=$("$BIN" echo hello </dev/null | tr -d '\r')
+[ "$OUT_CMD" = "hello" ]
+
+echo "==> Testing '--' option terminator..."
+OUT_DASH=$("$BIN" -- echo hi </dev/null | tr -d '\r')
+[ "$OUT_DASH" = "hi" ]
+
+echo "==> Testing unknown option reporting..."
+set +e
+ERR_MSG=$("$BIN" --definitely-not-an-option 2>&1 >/dev/null)
+RC=$?
+set -e
+[ "$RC" -eq 2 ]
+echo "$ERR_MSG" | grep -q "unknown option"
 
 echo "All SHEN shaper & block-tile tests passed!"
