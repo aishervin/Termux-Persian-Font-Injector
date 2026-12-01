@@ -3875,7 +3875,13 @@ block_preview() {
 }
 
 stroke_preview() {
-  printf '\\033[%sm%s\\033[0m\\n' "$(stroke_fg "$1")" 'salam'
+  # Base letters (not Presentation Forms) have no glyph in either SHEN font,
+  # so the system font draws them as plain coloured text — no tile, no frame.
+  # NFKC restores base letters from the RTL-shaped presentation forms. */
+  local shaped base
+  shaped=$(printf 'سلام\\n' | shen-tty --filter)
+  base=$(python3 -c 'import sys,unicodedata as u; sys.stdout.write(u.normalize("NFKC", sys.argv[1]))' "$shaped" 2>/dev/null || printf 'مالس')
+  printf '\\033[%sm%s\\033[0m\\n' "$(stroke_fg "$1")" "$base"
 }
 
 swatch() {
