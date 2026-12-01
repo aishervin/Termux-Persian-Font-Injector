@@ -1462,10 +1462,17 @@ def build_box_drawing_art():
 
 
 def embed_5x7(pattern):
-    rows = ["................"] * 4
+    """Scale a 5x7 ASCII pattern to a full 16x16 cell.
+
+    The old version kept the glyph in ~10 of 16 columns with huge side
+    bearings, so Latin text looked thin and widely spaced next to the Persian
+    tiles.  Stretch each bit to 3 columns (15/16 of the cell) and each row to
+    2 rows, giving normal terminal proportions while keeping 1 cell advance.
+    """
+    rows = ["................"]
     for r in pattern:
-        line = "..." + "".join("#" + "#" if c == "1" else ".." for c in r) + "..."
-        rows.append(line[:16])
+        line = "".join("###" if c == "1" else "..." for c in r) + "."
+        rows.extend([line, line])
     while len(rows) < 16:
         rows.append("................")
     return rows
