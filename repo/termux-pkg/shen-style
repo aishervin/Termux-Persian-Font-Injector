@@ -94,11 +94,11 @@ stroke_fg() {
 # form, coloured plain letters mean the stroke form.  Rendering the real glyphs
 # here would depend on which font the current session has cached.
 block_preview() {
-  printf '\033[%sm████\033[0m\n' "$(stroke_fg "$1")"
+  printf 'سلام\n' | shen-tty --block --color "$1"
 }
 
 stroke_preview() {
-  printf '\033[%msalam\033[0m\n' "$(stroke_fg "$1")"
+  printf '\033[%sm%s\033[0m\n' "$(stroke_fg "$1")" 'salam'
 }
 
 swatch() {
