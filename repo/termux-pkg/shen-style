@@ -97,16 +97,6 @@ block_preview() {
   printf 'سلام\n' | shen-tty --block --color "$1"
 }
 
-stroke_preview() {
-  # Base letters (not Presentation Forms) have no glyph in either SHEN font,
-  # so the system font draws them as plain coloured text — no tile, no frame.
-  # NFKC restores base letters from the RTL-shaped presentation forms. */
-  local shaped base
-  shaped=$(printf 'سلام\n' | shen-tty --filter)
-  base=$(python3 -c 'import sys,unicodedata as u; sys.stdout.write(u.normalize("NFKC", sys.argv[1]))' "$shaped" 2>/dev/null || printf 'مالس')
-  printf '\033[%sm%s\033[0m\n' "$(stroke_fg "$1")" "$base"
-}
-
 swatch() {
   printf '\033[%sm█\033[0m' "$(stroke_fg "$1")"
 }
@@ -157,12 +147,9 @@ fi
 
 echo "SHΞN™ style — current: form=$FORM colour=$COLOR"
 echo
-echo "Choose one of the two writing forms (live samples):"
-printf ' 1)BlockTiles→'
-block_preview "$COLOR"
-printf ' 2)StrokeOnly→'
-stroke_preview "$COLOR"
-echo ' (coloured tile / only coloured letters)'
+echo "Choose one of the two writing forms:"
+echo ' 1) Block tiles  — coloured tile, the letter is the see-through part'
+echo ' 2) Stroke only  — coloured letters, no tile, no border, no background'
 echo
 while true; do
   printf 'form [1=Block / 2=Stroke, Enter keeps current]: '
