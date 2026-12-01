@@ -132,22 +132,35 @@ export default function App() {
       : `printf '%s\\n' '${inputText}' | shen-tty --filter`;
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col">
-      {/* Top Bar Contract: 3 zones, single row */}
+    <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col overflow-x-hidden">
+      {/* Top Bar: Responsive 2-row on mobile, single row on desktop */}
       <header className="border-b border-zinc-800 bg-zinc-950/95 sticky top-0 z-20 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-8 px-6 py-3.5">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-2.5 px-4 py-3 sm:px-6 md:flex-nowrap md:py-3.5">
           <a
             href="#top"
             onClick={(e) => {
               e.preventDefault();
               setActiveTab('simulator');
             }}
-            className="text-base font-semibold tracking-tight text-zinc-100 whitespace-nowrap shrink-0"
+            className="text-sm sm:text-base font-semibold tracking-tight text-zinc-100 whitespace-nowrap shrink-0"
           >
             SHΞN™ Termux Persian
           </a>
 
-          <nav className="flex items-center gap-6 overflow-x-auto text-sm font-medium text-zinc-400">
+          <button
+            type="button"
+            onClick={handleDownloadTar}
+            disabled={downloading}
+            className="order-2 md:order-3 inline-flex items-center gap-1.5 sm:gap-2 rounded-lg bg-emerald-600 px-3 py-1.5 sm:px-4 sm:py-2 text-xs font-semibold text-zinc-950 transition-colors hover:bg-emerald-500 disabled:opacity-60 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+          >
+            <Download className="h-3.5 w-3.5" />
+            <span className="sm:hidden">{downloading ? 'Packing...' : 'Repo (.tar)'}</span>
+            <span className="hidden sm:inline">
+              {downloading ? 'Packing...' : 'Download Repo (.tar)'}
+            </span>
+          </button>
+
+          <nav className="order-3 md:order-2 w-full md:w-auto flex items-center gap-4 sm:gap-6 overflow-x-auto border-t border-zinc-900 pt-2 md:border-t-0 md:pt-0 text-xs sm:text-sm font-medium text-zinc-400">
             {(
               [
                 ['simulator', 'Simulator'],
@@ -170,28 +183,18 @@ export default function App() {
               </button>
             ))}
           </nav>
-
-          <button
-            type="button"
-            onClick={handleDownloadTar}
-            disabled={downloading}
-            className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-zinc-950 transition-colors hover:bg-emerald-500 disabled:opacity-60 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-          >
-            <Download className="h-3.5 w-3.5" />
-            <span>{downloading ? 'Packing...' : 'Download Repo (.tar)'}</span>
-          </button>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-6 py-8">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-5 sm:px-6 sm:py-8">
         {activeTab === 'simulator' && (
-          <div className="space-y-8">
+          <div className="space-y-6 sm:space-y-8">
             <section className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-              <div className="space-y-1.5">
+              <div className="space-y-1.5 min-w-0">
                 <p className="text-xs font-medium text-zinc-400">
                   1-Cell Negative Squared Block Tiles (🅷 Style) · C99 PTY BiDi Shaper · TrueType Generator
                 </p>
-                <h1 className="text-2xl font-semibold tracking-tight text-zinc-100 text-balance">
+                <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-zinc-100 text-balance">
                   SHΞN™ Termux Persian Font Injector Workbench
                 </h1>
               </div>
@@ -202,7 +205,7 @@ export default function App() {
                     type="button"
                     onClick={() => setInputText(preset)}
                     dir="rtl"
-                    className={`rounded-md border px-3 py-1.5 text-xs transition-colors whitespace-nowrap shrink-0 ${
+                    className={`max-w-full truncate rounded-md border px-2.5 py-1.5 sm:px-3 text-xs transition-colors ${
                       inputText === preset
                         ? 'border-emerald-500/60 bg-emerald-950/40 text-emerald-300'
                         : 'border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-700'
@@ -215,8 +218,8 @@ export default function App() {
             </section>
 
             {/* Input Bar */}
-            <section className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4 space-y-3">
-              <div className="flex items-center justify-between gap-4">
+            <section className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-3.5 sm:p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <label htmlFor="persian-input" className="text-xs font-medium text-zinc-400">
                   Terminal String Input (Persian, Mixed Latin, or Paths)
                 </label>
@@ -231,16 +234,16 @@ export default function App() {
                 value={inputText}
                 onChange={(e) => setInputText(e.target.value)}
                 placeholder="متن فارسی یا ترکیبی با کد را اینجا وارد کنید..."
-                className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-4 py-3 text-base text-zinc-100 placeholder:text-zinc-600 focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 sm:px-4 sm:py-3 text-sm sm:text-base text-zinc-100 placeholder:text-zinc-600 focus:border-emerald-500 focus:outline-none"
               />
             </section>
 
             {/* Comparison Panels */}
-            <section className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-stretch">
+            <section className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-12 items-stretch">
               {/* Stock Termux Broken Output */}
-              <div className="lg:col-span-4 rounded-xl border border-zinc-800 bg-zinc-900/40 p-5 flex flex-col justify-between space-y-4">
+              <div className="min-w-0 lg:col-span-4 rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 sm:p-5 flex flex-col justify-between space-y-4">
                 <div className="space-y-1">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <h2 className="text-sm font-semibold text-zinc-200">
                       Stock Termux (Default)
                     </h2>
@@ -251,8 +254,8 @@ export default function App() {
                   </p>
                 </div>
 
-                <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-4 font-mono text-sm">
-                  <div className="text-xs text-zinc-500 mb-2">$ echo &quot;{inputText}&quot;</div>
+                <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-3.5 sm:p-4 font-mono text-sm overflow-hidden">
+                  <div className="text-xs text-zinc-500 mb-2 truncate">$ echo &quot;{inputText}&quot;</div>
                   <div className="flex flex-wrap gap-1.5" dir="ltr">
                     {processed.brokenTermuxCells.length === 0 ? (
                       <span className="text-zinc-600">Empty input</span>
@@ -275,32 +278,32 @@ export default function App() {
               </div>
 
               {/* SHEN Fixed Output */}
-              <div className="lg:col-span-8 rounded-xl border border-zinc-800 bg-zinc-900/40 p-5 space-y-4 flex flex-col">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
+              <div className="min-w-0 lg:col-span-8 rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 sm:p-5 space-y-4 flex flex-col">
+                <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+                  <div className="min-w-0">
                     <h2 className="text-sm font-semibold text-zinc-100">
                       SHΞN™ Live Terminal Font Output
                     </h2>
-                    <p className="text-xs text-zinc-400">
+                    <p className="text-xs text-zinc-400 truncate">
                       {fontsLoaded
-                        ? 'Rendering with live compiled SHEN-Persian-Blocks.ttf & SHEN-Persian-Mono.ttf'
+                        ? 'Rendering with live SHEN-Persian-Blocks.ttf & SHEN-Persian-Mono.ttf'
                         : 'Loading compiled TrueType fonts...'}
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-1 rounded-lg border border-zinc-800 bg-zinc-950 p-1">
+                  <div className="w-full sm:w-auto grid grid-cols-3 sm:inline-flex items-center gap-1 rounded-lg border border-zinc-800 bg-zinc-950 p-1">
                     {(
                       [
-                        ['block_ttf', 'Block Tiles (TTF)'],
-                        ['ansi_tile', 'ANSI Inverted'],
-                        ['mono_ttf', 'Clean Mono (TTF)'],
+                        ['block_ttf', 'Block Tiles'],
+                        ['ansi_tile', 'ANSI Block'],
+                        ['mono_ttf', 'Clean Mono'],
                       ] as const
                     ).map(([m, label]) => (
                       <button
                         key={m}
                         type="button"
                         onClick={() => setRenderMode(m)}
-                        className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                        className={`rounded-md px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-medium transition-colors whitespace-nowrap truncate ${
                           renderMode === m
                             ? 'bg-emerald-600 text-zinc-950'
                             : 'text-zinc-400 hover:text-zinc-200'
@@ -312,10 +315,10 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="flex-1 rounded-lg border border-zinc-800 bg-zinc-950 p-4 font-mono space-y-4">
+                <div className="min-w-0 flex-1 rounded-lg border border-zinc-800 bg-zinc-950 p-3.5 sm:p-4 font-mono space-y-4">
                   <div className="flex items-center justify-between gap-2 border-b border-zinc-900 pb-2 text-xs text-zinc-500">
-                    <span className="truncate">$ {cliCommand}</span>
-                    <CopyButton text={processed.visualString} label="Copy Shaped Text" />
+                    <span className="min-w-0 flex-1 truncate">$ {cliCommand}</span>
+                    <CopyButton text={processed.visualString} label="Copy" />
                   </div>
 
                   {renderMode === 'block_ttf' && (
@@ -325,7 +328,7 @@ export default function App() {
                       </div>
                       <div
                         dir="ltr"
-                        className="terminal-ltr-grid font-shen-blocks overflow-x-auto rounded border border-zinc-800 bg-zinc-900/50 px-5 py-6 text-4xl leading-none tracking-normal text-zinc-100 select-all whitespace-nowrap"
+                        className="terminal-ltr-grid font-shen-blocks overflow-x-auto rounded border border-zinc-800 bg-zinc-900/50 px-3 py-4 sm:px-5 sm:py-6 text-2xl sm:text-4xl leading-none tracking-normal text-zinc-100 select-all whitespace-nowrap"
                       >
                         {processed.cells.length > 0 ? (
                           processed.cells.map((cell, idx) => (
@@ -341,12 +344,12 @@ export default function App() {
                         {processed.cells.map((cell, idx) => (
                           <div
                             key={`${idx}-${cell.hex}`}
-                            className="flex flex-col items-center rounded border border-zinc-800 bg-zinc-900/60 px-2.5 py-2"
+                            className="flex flex-col items-center rounded border border-zinc-800 bg-zinc-900/60 px-2 py-1.5 sm:px-2.5 sm:py-2"
                           >
-                            <span className="font-shen-blocks text-2xl leading-none text-emerald-300">
+                            <span className="font-shen-blocks text-xl sm:text-2xl leading-none text-emerald-300">
                               {cell.char === ' ' ? ' ' : cell.char}
                             </span>
-                            <span className="mt-1.5 text-[10px] text-zinc-500">{cell.hex}</span>
+                            <span className="mt-1 text-[10px] text-zinc-500">{cell.hex}</span>
                           </div>
                         ))}
                       </div>
@@ -360,7 +363,7 @@ export default function App() {
                       </div>
                       <div
                         dir="ltr"
-                        className="terminal-ltr-grid overflow-x-auto rounded border border-zinc-800 bg-zinc-900/50 px-5 py-6 text-4xl leading-none tracking-normal select-all whitespace-nowrap"
+                        className="terminal-ltr-grid overflow-x-auto rounded border border-zinc-800 bg-zinc-900/50 px-3 py-4 sm:px-5 sm:py-6 text-2xl sm:text-4xl leading-none tracking-normal select-all whitespace-nowrap"
                       >
                         {processed.cells.map((cell, idx) =>
                           cell.char === ' ' ? (
@@ -370,7 +373,7 @@ export default function App() {
                           ) : (
                             <span
                               key={`${idx}-${cell.hex}`}
-                              className="font-shen-mono inline-block bg-zinc-100 text-zinc-950 py-1.5 px-0 leading-none"
+                              className="font-shen-mono inline-block bg-zinc-100 text-zinc-950 py-1 sm:py-1.5 px-0 leading-none"
                             >
                               {cell.char}
                             </span>
@@ -387,7 +390,7 @@ export default function App() {
                       </div>
                       <div
                         dir="ltr"
-                        className="terminal-ltr-grid font-shen-mono overflow-x-auto rounded border border-zinc-800 bg-zinc-900/50 px-5 py-6 text-4xl leading-none text-emerald-300 select-all whitespace-nowrap"
+                        className="terminal-ltr-grid font-shen-mono overflow-x-auto rounded border border-zinc-800 bg-zinc-900/50 px-3 py-4 sm:px-5 sm:py-6 text-2xl sm:text-4xl leading-none text-emerald-300 select-all whitespace-nowrap"
                       >
                         {processed.cells.length > 0 ? (
                           processed.cells.map((cell, idx) => (
@@ -407,7 +410,7 @@ export default function App() {
 
             {/* Cell Inspector Table */}
             <section className="rounded-xl border border-zinc-800 bg-zinc-900/30 overflow-hidden">
-              <div className="flex items-center justify-between border-b border-zinc-800 px-5 py-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 px-4 sm:px-5 py-3.5">
                 <h2 className="text-sm font-semibold text-zinc-200">
                   Visual Grid Cell &amp; Presentation Form Breakdown
                 </h2>
@@ -474,7 +477,7 @@ export default function App() {
             </div>
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-              <div className="lg:col-span-5 rounded-xl border border-zinc-800 bg-zinc-900/30 p-3 max-h-[540px] overflow-y-auto">
+              <div className="min-w-0 lg:col-span-5 rounded-xl border border-zinc-800 bg-zinc-900/30 p-3 max-h-[340px] lg:max-h-[540px] overflow-y-auto">
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                   {filteredForms.map((form) => {
                     const active = selectedForm.base === form.base;
@@ -499,7 +502,7 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="lg:col-span-7 rounded-xl border border-zinc-800 bg-zinc-900/40 p-6 space-y-6">
+              <div className="min-w-0 lg:col-span-7 rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 sm:p-6 space-y-6">
                 <div className="flex items-center justify-between border-b border-zinc-800 pb-4">
                   <div>
                     <h2 className="text-lg font-semibold text-zinc-100">{selectedForm.name}</h2>
@@ -567,10 +570,10 @@ export default function App() {
             </div>
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-              <aside className="lg:col-span-4 rounded-xl border border-zinc-800 bg-zinc-900/40 p-3 space-y-1">
+              <aside className="min-w-0 lg:col-span-4 rounded-xl border border-zinc-800 bg-zinc-900/40 p-3 space-y-1 max-h-[320px] lg:max-h-none overflow-y-auto">
                 <div className="flex items-center gap-2 px-2 py-1.5 text-xs font-medium text-zinc-400">
                   <FolderGit2 className="h-4 w-4 text-emerald-400" />
-                  <span>shen-termux-persian-font-injector</span>
+                  <span className="truncate">shen-termux-persian-font-injector</span>
                 </div>
                 {repoFiles.map((file) => {
                   const active = file.path === selectedRepoFile?.path;
@@ -597,9 +600,9 @@ export default function App() {
                 })}
               </aside>
 
-              <div className="lg:col-span-8 rounded-xl border border-zinc-800 bg-zinc-950 overflow-hidden flex flex-col">
-                <div className="flex items-center justify-between border-b border-zinc-800 bg-zinc-900/60 px-4 py-3">
-                  <span className="font-mono text-xs text-zinc-200">
+              <div className="min-w-0 lg:col-span-8 rounded-xl border border-zinc-800 bg-zinc-950 overflow-hidden flex flex-col">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 bg-zinc-900/60 px-4 py-3">
+                  <span className="min-w-0 flex-1 truncate font-mono text-xs text-zinc-200">
                     {selectedRepoFile?.path}
                   </span>
                   {selectedRepoFile && (
@@ -615,9 +618,9 @@ export default function App() {
         )}
 
         {activeTab === 'guide' && (
-          <div className="mx-auto max-w-4xl space-y-6">
+          <div className="mx-auto max-w-4xl space-y-5 sm:space-y-6">
             <div>
-              <h1 className="text-xl font-semibold text-zinc-100">
+              <h1 className="text-lg sm:text-xl font-semibold text-zinc-100">
                 Termux One-Step Installation &amp; Font Switcher
               </h1>
               <p className="text-xs text-zinc-400 mt-1">
@@ -625,23 +628,23 @@ export default function App() {
               </p>
             </div>
 
-            <div className="space-y-4 rounded-xl border border-zinc-800 bg-zinc-900/40 p-5">
-              <div className="flex items-center justify-between">
+            <div className="space-y-4 rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-sm font-semibold text-zinc-100 flex items-center gap-2">
-                  <Terminal className="h-4 w-4 text-emerald-400" />
+                  <Terminal className="h-4 w-4 text-emerald-400 shrink-0" />
                   <span>01. One-Liner Install in Termux (Recommended)</span>
                 </h2>
                 <CopyButton
                   text={`curl -fsSL https://raw.githubusercontent.com/aishervin/Termux-Persian-Font-Injector/main/install.sh | bash`}
                 />
               </div>
-              <pre className="overflow-x-auto rounded-lg border border-zinc-800 bg-zinc-950 p-4 font-mono text-xs leading-relaxed text-zinc-300">
+              <pre className="overflow-x-auto rounded-lg border border-zinc-800 bg-zinc-950 p-3.5 sm:p-4 font-mono text-xs leading-relaxed text-zinc-300">
 {`curl -fsSL https://raw.githubusercontent.com/aishervin/Termux-Persian-Font-Injector/main/install.sh | bash`}
               </pre>
             </div>
 
-            <div className="space-y-4 rounded-xl border border-zinc-800 bg-zinc-900/40 p-5">
-              <div className="flex items-center justify-between">
+            <div className="space-y-4 rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-sm font-semibold text-zinc-100">
                   02. Clone &amp; Install Locally
                 </h2>
@@ -649,7 +652,7 @@ export default function App() {
                   text={`git clone https://github.com/aishervin/Termux-Persian-Font-Injector.git\ncd Termux-Persian-Font-Injector\nbash install.sh\nshen-font mono   # or: shen-font blocks`}
                 />
               </div>
-              <pre className="overflow-x-auto rounded-lg border border-zinc-800 bg-zinc-950 p-4 font-mono text-xs leading-relaxed text-zinc-300">
+              <pre className="overflow-x-auto rounded-lg border border-zinc-800 bg-zinc-950 p-3.5 sm:p-4 font-mono text-xs leading-relaxed text-zinc-300">
 {`git clone https://github.com/aishervin/Termux-Persian-Font-Injector.git
 cd Termux-Persian-Font-Injector
 bash install.sh
@@ -657,14 +660,14 @@ shen-font mono   # or: shen-font blocks`}
               </pre>
             </div>
 
-            <div className="space-y-4 rounded-xl border border-zinc-800 bg-zinc-900/40 p-5">
-              <div className="flex items-center justify-between">
+            <div className="space-y-4 rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-sm font-semibold text-zinc-100">
                   03. Build Installable Termux .deb Package
                 </h2>
                 <CopyButton text={`make -C repo deb\npkg install ./repo/build/shen-persian-injector_*.deb`} />
               </div>
-              <pre className="overflow-x-auto rounded-lg border border-zinc-800 bg-zinc-950 p-4 font-mono text-xs leading-relaxed text-zinc-300">
+              <pre className="overflow-x-auto rounded-lg border border-zinc-800 bg-zinc-950 p-3.5 sm:p-4 font-mono text-xs leading-relaxed text-zinc-300">
 {`make -C repo deb
 pkg install ./repo/build/shen-persian-injector_*.deb`}
               </pre>
