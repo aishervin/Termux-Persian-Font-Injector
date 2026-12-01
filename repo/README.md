@@ -1,6 +1,6 @@
 # SHΞN™ Termux Persian Font Injector
 
-> حل همیشگی مشکل نمایش و تایپ فارسی در ترمینال Termux (اندروید) و ترمینال‌های لینوکسی — ترکیبی از **فونت مونو متصل‌شونده**، **موتور PTY BiDi/Shaping** و **حالت بلوک تصویری ماشین چاپ (Braille Bitmap Mode)** برای محیط‌های کاملاً بدون فونت فارسی.
+> حل همیشگی مشکل نمایش و تایپ فارسی در ترمینال Termux (اندروید) و ترمینال‌های لینوکسی — ترکیبی از **فونت کاشی مربعی (`Block Tiles`)**، **فونت مونو بدون شکاف (`Clean Mono`)**، **موتور PTY BiDi/Shaping** و **حالت بلوک تک‌خطی ANSI (`--ansi-block`)**.
 
 ---
 
@@ -10,19 +10,16 @@ Standard terminal emulators (including stock Termux) render characters cell-by-c
 
 **SHΞN™ Termux Persian Font Injector** solves all three layers in one installable package:
 
-1. **Negative-Squared Block-Tile Font (`SHEN-Persian-Blocks.ttf`)**: Inspired by `🅷🅴🅻🅻🅾 🆆🅾🆁🅻🅳`, every Persian letter form (`U+FB50–U+FDFF`, `U+FE70–U+FEFF`) is carved inside a 1-cell chamfered square keycap tile with aligned connecting notches so adjacent terminal cells form a solid Persian line in **one single terminal row** (`SHEN-Persian-Mono.ttf` is also generated as a clean positive variant).
-2. **Real-Time PTY Wrapper (`shen-tty`)**: Sits transparently between your shell (`bash`/`zsh`) and Termux, preserves ANSI color codes and TUI alternate buffers (`vim`, `htop`, `nano`), applies BiDi visual reordering, and shapes Persian letters into Presentation Forms on the fly.
-3. **Single-Line ANSI Inverted Tile Mode (`--ansi-block`)**: Even on stock terminals without custom `.ttf` support, `--ansi-block` renders shaped RTL Persian letters inside single-line inverted blocks (`\x1b[7m...\x1b[0m`).
+1. **Negative-Squared Block-Tile Font (`SHEN-Persian-Blocks.ttf`)**: Inspired by `🅷🅴🅻🅻🅾 🆆🅾🆁🅻🅳`, every Persian letter form (`U+FB50–U+FDFF`, `U+FE70–U+FEFF`) is carved inside a 1-cell chamfered square keycap tile in **one single terminal row**.
+2. **Zero-Gap Clean Mono Font (`SHEN-Persian-Mono.ttf`)**: `1024 UPEM` edge-to-edge (`pad_x = 0, pixel_w = 64`) positive-stroke monospace font so connected Initial/Medial/Final strokes weld seamlessly across adjacent cells.
+3. **Real-Time PTY Wrapper (`shen-tty`) + Stock Fallbacks**: Preserves ANSI escape codes and alternate buffers (`vim`, `htop`, `nano`), handles Lam-Alef ligatures and BiDi reordering, and includes `--ansi-block`, `--braille`, and `--halfblock` modes.
 
 ---
 
 ## Quick Install in Termux / نصب سریع در ترموکس
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/shen-termux-persian-font-injector.git
-cd shen-termux-persian-font-injector
-chmod +x install.sh
-./install.sh
+curl -fsSL https://raw.githubusercontent.com/aishervin/Termux-Persian-Font-Injector/main/install.sh | bash
 ```
 
 Or build a `.deb` package:
@@ -37,10 +34,15 @@ pkg install ./build/shen-persian-injector_*.deb
 ## Usage / نحوه استفاده
 
 ```bash
-# Start interactive shell with live Persian RTL + SHEN-Persian-Blocks.ttf
+# Start interactive shell with live Persian RTL
 shen-tty
 
-# Filter any command output (1-cell square block tiles)
+# Switch Termux font between Block Tiles and Zero-Gap Clean Mono
+shen-font blocks
+shen-font mono
+shen-font restore
+
+# Filter any command output
 echo "سلام دنیا! Test 123" | shen-tty --filter
 
 # Single-line inverted block tiles on stock terminal fonts
@@ -49,27 +51,9 @@ echo "سلام ترموکس" | shen-tty --ansi-block
 
 ---
 
-## Repository Structure
+## Live Workbench
 
-```text
-├── assets/                   # Generated SHEN-Persian-Blocks.ttf & SHEN-Persian-Mono.ttf
-├── scripts/
-│   └── generate_font.py      # Zero-dependency TrueType (.ttf) block-tile builder
-├── src/
-│   ├── shen_tty.c            # POSIX PTY wrapper & CLI filter
-│   ├── persian_shaper.h      # Persian/Arabic contextual shaper + BiDi engine
-│   └── bitmap_font_8x16.h    # 8x16 pixel glyphs + Braille/Block renderer
-├── termux-pkg/
-│   └── build-deb.sh          # Termux .deb package builder
-├── tests/
-│   └── test_shaper.sh        # Automated shaper & block-mode test suite
-├── .github/workflows/
-│   └── release.yml           # GitHub Actions CI/CD build & release
-├── install.sh                # One-step Termux injector & shell setup
-└── Makefile                  # Build, font generation, test, and .deb targets
-```
-
----
+[https://aishervin.github.io/Termux-Persian-Font-Injector/](https://aishervin.github.io/Termux-Persian-Font-Injector/)
 
 ## License
 

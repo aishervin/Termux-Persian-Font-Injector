@@ -1,0 +1,47 @@
+name: SHΞN Termux Persian CI & Release
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ "v*" ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-c-and-fonts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build shen-tty, generate TTF fonts & run tests
+        run: |
+          make -C repo clean all test deb
+
+      - name: Upload Termux binaries & fonts
+        uses: actions/upload-artifact@v4
+        with:
+          name: shen-persian-injector-artifacts
+          path: |
+            repo/build/shen-tty
+            repo/build/*.deb
+            repo/assets/SHEN-Persian-Blocks.ttf
+            repo/assets/SHEN-Persian-Mono.ttf
+
+  verify-web-workbench:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck & build web workbench
+        run: |
+          npx tsc --noEmit
+          npm run build

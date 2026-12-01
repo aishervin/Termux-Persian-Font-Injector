@@ -618,10 +618,10 @@ export default function App() {
           <div className="mx-auto max-w-4xl space-y-6">
             <div>
               <h1 className="text-xl font-semibold text-zinc-100">
-                GitHub Push &amp; Termux One-Step Installation
+                Termux One-Step Installation &amp; Font Switcher
               </h1>
               <p className="text-xs text-zinc-400 mt-1">
-                Download the repository archive from the top bar, push it to your GitHub account, and install directly inside Termux.
+                Install directly from GitHub inside Termux or Linux, or download the standalone source tarball.
               </p>
             </div>
 
@@ -629,37 +629,31 @@ export default function App() {
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-semibold text-zinc-100 flex items-center gap-2">
                   <Terminal className="h-4 w-4 text-emerald-400" />
-                  <span>01. Extract &amp; Push to GitHub</span>
+                  <span>01. One-Liner Install in Termux (Recommended)</span>
                 </h2>
                 <CopyButton
-                  text={`tar -xf shen-termux-persian-font-injector.tar\ncd shen-termux-persian-font-injector\ngit init -b main\ngit add .\ngit commit -m "feat: initial SHEN Termux Persian Font Injector"\ngit remote add origin https://github.com/YOUR_USERNAME/shen-termux-persian-font-injector.git\ngit push -u origin main`}
+                  text={`curl -fsSL https://raw.githubusercontent.com/aishervin/Termux-Persian-Font-Injector/main/install.sh | bash`}
                 />
               </div>
               <pre className="overflow-x-auto rounded-lg border border-zinc-800 bg-zinc-950 p-4 font-mono text-xs leading-relaxed text-zinc-300">
-{`tar -xf shen-termux-persian-font-injector.tar
-cd shen-termux-persian-font-injector
-git init -b main
-git add .
-git commit -m "feat: initial SHEN Termux Persian Font Injector"
-git remote add origin https://github.com/YOUR_USERNAME/shen-termux-persian-font-injector.git
-git push -u origin main`}
+{`curl -fsSL https://raw.githubusercontent.com/aishervin/Termux-Persian-Font-Injector/main/install.sh | bash`}
               </pre>
             </div>
 
             <div className="space-y-4 rounded-xl border border-zinc-800 bg-zinc-900/40 p-5">
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-semibold text-zinc-100">
-                  02. Install Directly inside Termux (Android)
+                  02. Clone &amp; Install Locally
                 </h2>
                 <CopyButton
-                  text={`git clone https://github.com/YOUR_USERNAME/shen-termux-persian-font-injector.git\ncd shen-termux-persian-font-injector\nchmod +x install.sh\n./install.sh`}
+                  text={`git clone https://github.com/aishervin/Termux-Persian-Font-Injector.git\ncd Termux-Persian-Font-Injector\nbash install.sh\nshen-font mono   # or: shen-font blocks`}
                 />
               </div>
               <pre className="overflow-x-auto rounded-lg border border-zinc-800 bg-zinc-950 p-4 font-mono text-xs leading-relaxed text-zinc-300">
-{`git clone https://github.com/YOUR_USERNAME/shen-termux-persian-font-injector.git
-cd shen-termux-persian-font-injector
-chmod +x install.sh
-./install.sh`}
+{`git clone https://github.com/aishervin/Termux-Persian-Font-Injector.git
+cd Termux-Persian-Font-Injector
+bash install.sh
+shen-font mono   # or: shen-font blocks`}
               </pre>
             </div>
 
@@ -668,11 +662,11 @@ chmod +x install.sh
                 <h2 className="text-sm font-semibold text-zinc-100">
                   03. Build Installable Termux .deb Package
                 </h2>
-                <CopyButton text={`make deb\npkg install ./build/shen-persian-injector_*.deb`} />
+                <CopyButton text={`make -C repo deb\npkg install ./repo/build/shen-persian-injector_*.deb`} />
               </div>
               <pre className="overflow-x-auto rounded-lg border border-zinc-800 bg-zinc-950 p-4 font-mono text-xs leading-relaxed text-zinc-300">
-{`make deb
-pkg install ./build/shen-persian-injector_*.deb`}
+{`make -C repo deb
+pkg install ./repo/build/shen-persian-injector_*.deb`}
               </pre>
             </div>
           </div>
