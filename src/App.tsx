@@ -126,7 +126,7 @@ export default function App() {
     }
   };
 
-  const cliCommand = `printf '%s\\\\n' '${inputText}' | shen-tty ${renderMode === 'ansi_tile' ? '--ansi-block' : renderMode === 'tile_cyan' ? '--tile-cyan' : renderMode === 'text_color' ? '--text-color' : '--filter'}`;
+  const cliCommand = `printf '%s\\n' '${inputText}' | shen-tty ${renderMode === 'ansi_tile' ? '--ansi-block' : renderMode === 'tile_cyan' ? '--tile-cyan' : renderMode === 'text_color' ? '--text-color' : '--filter'}`;
 
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col overflow-x-hidden">
