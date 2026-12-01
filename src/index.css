@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: #09090b;
+    color: #f4f4f5;
+    font-family: "Plus Jakarta Sans", "Vazirmatn", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  code, pre, .font-mono {
+    font-family: "JetBrains Mono", "Vazirmatn", ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.font-shen-blocks {
+  font-family: "SHENPersianBlocks", "JetBrains Mono", monospace;
+}
+
+.font-shen-mono {
+  font-family: "SHENPersianMono", "JetBrains Mono", monospace;
+}
+
+.font-vazirmatn {
+  font-family: "Vazirmatn", "JetBrains Mono", monospace;
+}
+
+/* Disable browser UAX #9 BiDi pass so pre-shaped visual strings display identically to Termux LTR grid */
+.terminal-ltr-grid {
+  direction: ltr;
+  unicode-bidi: bidi-override;
+}

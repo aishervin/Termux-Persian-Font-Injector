@@ -1,0 +1,6 @@
+{
+  "name": "SHΞN™ Termux Persian Font Injector",
+  "description": "Persian RTL shaping, custom monospace TTF font generator, and Braille bitmap terminal workbench for Termux.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

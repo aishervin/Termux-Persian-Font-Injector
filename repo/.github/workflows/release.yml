@@ -1,0 +1,33 @@
+name: Build & Release SHEN Termux Persian Font Injector
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ "v*" ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build binary and TTF font
+        run: make all
+
+      - name: Run shaper and block-mode tests
+        run: make test
+
+      - name: Build .deb package
+        run: make deb
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: shen-persian-injector-linux
+          path: |
+            build/shen-tty
+            build/*.deb
+            assets/SHEN-Persian-Blocks.ttf
+            assets/SHEN-Persian-Mono.ttf
