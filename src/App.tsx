@@ -20,7 +20,19 @@ import {
 import {downloadRepoTar, getRepoFiles} from './lib/tarBuilder';
 
 type ActiveTab = 'simulator' | 'glyphs' | 'repo' | 'guide';
-type RenderMode = 'block_ttf' | 'ansi_tile' | 'mono_ttf' | 'tile_cyan' | 'tile_lime' | 'text_color';
+type RenderMode = 'block' | 'stroke';
+
+const COLORS = [
+  {id: 'white',   label: 'سفید',        tile: '#e4e4e7', letter: '#09090b', stroke: '#e4e4e7'},
+  {id: 'green',   label: 'سبز',         tile: '#3ddc84', letter: '#09090b', stroke: '#3ddc84'},
+  {id: 'cyan',    label: 'فیروزهای',    tile: '#22d3ee', letter: '#09090b', stroke: '#22d3ee'},
+  {id: 'magenta', label: 'بنفش',        tile: '#e879f9', letter: '#09090b', stroke: '#e879f9'},
+  {id: 'yellow',  label: 'زرد',         tile: '#facc15', letter: '#09090b', stroke: '#facc15'},
+  {id: 'red',     label: 'قرمز',        tile: '#f87171', letter: '#09090b', stroke: '#f87171'},
+  {id: 'blue',    label: 'آبی',         tile: '#60a5fa', letter: '#09090b', stroke: '#60a5fa'},
+  {id: 'inverse', label: 'مشکی / سبز',  tile: '#09090b', letter: '#3ddc84', stroke: '#3ddc84'},
+] as const;
+type ColorId = typeof COLORS[number]['id'];
 
 const PRESETS = [
   'سلام دنیا',
@@ -61,7 +73,8 @@ function CopyButton({text, label = 'Copy'}: {text: string; label?: string}) {
 export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('simulator');
   const [inputText, setInputText] = useState('سلام دنیا');
-  const [renderMode, setRenderMode] = useState<RenderMode>('block_ttf');
+  const [renderMode, setRenderMode] = useState<RenderMode>('block');
+  const [colorId, setColorId] = useState<ColorId>('green');
   const [glyphQuery, setGlyphQuery] = useState('');
   const [selectedForm, setSelectedForm] = useState<GlyphForm>(PERSIAN_FORMS[7]);
   const [downloading, setDownloading] = useState(false);
@@ -129,7 +142,8 @@ export default function App() {
   /* The preview replaces spaces with ZWNJ, so show the exact same text in the
    * copyable command — otherwise pasting it would reintroduce empty tiles. */
   const cliText = inputText.replace(/ /g, '\u200c');
-  const cliCommand = `printf '%s\\n' '${cliText}' | shen-tty ${renderMode === 'ansi_tile' ? '--ansi-block' : renderMode === 'tile_cyan' ? '--tile-cyan' : renderMode === 'tile_lime' ? '--tile-lime' : renderMode === 'text_color' ? '--stroke-green' : '--filter'}`;
+  const activeColor = COLORS.find((c) => c.id === colorId) ?? COLORS[1];
+  const cliCommand = `printf '%s\\n' '${cliText}' | shen-tty --${renderMode} --color ${colorId}`;
 
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col overflow-x-hidden">
@@ -291,25 +305,28 @@ export default function App() {
                     </p>
                   </div>
 
-                  <div className="w-full sm:w-auto grid grid-cols-2 sm:grid-cols-6 sm:inline-flex items-center gap-1 rounded-lg border border-zinc-800 bg-zinc-950 p-1">
-                    {(
-                      [
-                        ['block_ttf', 'White Tile'],
-                        ['ansi_tile', 'ANSI Block'],
-                        ['mono_ttf', 'Clean Mono'],
-                        ['tile_lime', 'Green Tile'],
-                        ['tile_cyan', 'Cyan Tile'],
-                        ['text_color', 'Green Stroke'],
-                      ] as const
-                    ).map(([m, label]) => (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-xs text-zinc-500">رنگ</span>
+                    {COLORS.map((c) => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        title={c.label}
+                        onClick={() => setColorId(c.id)}
+                        className={`h-6 w-6 rounded-full border-2 transition-transform ${colorId === c.id ? 'border-white scale-110' : 'border-transparent hover:scale-105'}`}
+                        style={{backgroundColor: c.tile}}
+                      />
+                    ))}
+                  </div>
+
+                  <div className="w-full sm:w-auto grid grid-cols-2 items-center gap-1 rounded-lg border border-zinc-800 bg-zinc-950 p-1">
+                    {([['block', 'Block'], ['stroke', 'Stroke']] as const).map(([m, label]) => (
                       <button
                         key={m}
                         type="button"
                         onClick={() => setRenderMode(m)}
-                        className={`rounded-md px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-medium transition-colors whitespace-nowrap truncate ${
-                          renderMode === m
-                            ? 'bg-emerald-600 text-zinc-950'
-                            : 'text-zinc-400 hover:text-zinc-200'
+                        className={`rounded-md px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-medium transition-colors whitespace-nowrap ${
+                          renderMode === m ? 'bg-emerald-600 text-zinc-950' : 'text-zinc-400 hover:text-zinc-200'
                         }`}
                       >
                         {label}
@@ -324,109 +341,26 @@ export default function App() {
                     <CopyButton text={processed.visualString} label="Copy" />
                   </div>
 
-                  {renderMode === 'block_ttf' && (
+                  {renderMode === 'block' ? (
                     <div className="space-y-4">
-                      <div className="text-xs text-emerald-400">
-                        Live preview rendered directly from assets/SHEN-Persian-Blocks.ttf (1 cell = 1 square tile, zero double-BiDi):
-                      </div>
-                      <div
-                        dir="ltr"
-                        className="terminal-ltr-grid font-shen-blocks overflow-x-auto rounded border border-zinc-800 bg-zinc-900/50 px-3 py-4 sm:px-5 sm:py-6 text-2xl sm:text-4xl leading-none tracking-normal text-zinc-100 select-all whitespace-nowrap"
-                      >
+                      <div className="text-xs text-emerald-400">Block form — the tile is coloured, the letter is the transparent part.</div>
+                      <div dir="ltr" className="terminal-ltr-grid font-shen-blocks overflow-x-auto rounded border border-zinc-800 bg-zinc-900/50 px-3 py-4 sm:px-5 sm:py-6 text-2xl sm:text-4xl leading-none tracking-normal select-all whitespace-nowrap">
                         {processed.cells.length > 0 ? (
                           processed.cells.map((cell, idx) => (
-                            <span key={`${idx}-${cell.hex}`} className="inline-block">
-                              {cell.char === ' ' ? '\u00A0' : cell.char}
-                            </span>
+                            <span key={`${idx}-${cell.hex}`} className="inline-block" style={{color: activeColor.tile, backgroundColor: activeColor.letter}}>{cell.char}</span>
                           ))
                         ) : (
                           <span className="text-sm text-zinc-600">Empty</span>
                         )}
                       </div>
-                      <div className="flex flex-wrap gap-1.5" dir="ltr">
-                        {processed.cells.map((cell, idx) => (
-                          <div
-                            key={`${idx}-${cell.hex}`}
-                            className="flex flex-col items-center rounded border border-zinc-800 bg-zinc-900/60 px-2 py-1.5 sm:px-2.5 sm:py-2"
-                          >
-                            <span className="font-shen-blocks text-xl sm:text-2xl leading-none text-emerald-300">
-                              {cell.char === ' ' ? ' ' : cell.char}
-                            </span>
-                            <span className="mt-1 text-[10px] text-zinc-500">{cell.hex}</span>
-                          </div>
-                        ))}
-                      </div>
                     </div>
-                  )}
-
-                  {renderMode === 'ansi_tile' && (
+                  ) : (
                     <div className="space-y-4">
-                      <div className="text-xs text-emerald-400">
-                        Single-line ANSI Reverse-Video (\x1b[7m...\x1b[0m) — zero-gap continuous blocks with edge-to-edge strokes:
-                      </div>
-                      <div
-                        dir="ltr"
-                        className="terminal-ltr-grid overflow-x-auto rounded border border-zinc-800 bg-zinc-900/50 px-3 py-4 sm:px-5 sm:py-6 text-2xl sm:text-4xl leading-none tracking-normal select-all whitespace-nowrap"
-                      >
-                        {processed.cells.map((cell, idx) =>
-                          cell.char === ' ' ? (
-                            <span key={idx} className="inline-block w-[0.55em]">
-                              {'\u00A0'}
-                            </span>
-                          ) : (
-                            <span
-                              key={`${idx}-${cell.hex}`}
-                              className="font-shen-mono inline-block bg-zinc-100 text-zinc-950 py-1 sm:py-1.5 px-0 leading-none"
-                            >
-                              {cell.char}
-                            </span>
-                          ),
-                        )}
-                      </div>
-                    </div>
-                  )}
-
-                  {renderMode === 'tile_lime' && (
-                    <div className="space-y-4">
-                      <div className="text-xs text-emerald-400">Green keycap tile with black letter — the white preset with only the tile colour changed.</div>
-                      <div dir="ltr" className="terminal-ltr-grid font-shen-blocks overflow-x-auto px-3 py-4 sm:px-5 sm:py-6 text-2xl sm:text-4xl leading-none text-emerald-300 select-all whitespace-nowrap">
-                        {processed.cells.map((cell, idx) => <span key={`${idx}-${cell.hex}`} className="inline-block">{cell.char}</span>)}
-                      </div>
-                    </div>
-                  )}
-
-                  {renderMode === 'tile_cyan' && (
-                    <div className="space-y-4">
-                      <div className="text-xs text-cyan-400">Cyan tile glyphs, with the terminal background untouched.</div>
-                      <div dir="ltr" className="terminal-ltr-grid font-shen-blocks overflow-x-auto px-3 py-4 sm:px-5 sm:py-6 text-2xl sm:text-4xl leading-none text-cyan-400 select-all whitespace-nowrap">
-                        {processed.cells.map((cell, idx) => <span key={`${idx}-${cell.hex}`} className="inline-block">{cell.char}</span>)}
-                      </div>
-                    </div>
-                  )}
-
-                  {renderMode === 'text_color' && (
-                    <div className="space-y-4">
-                      <div className="text-xs text-emerald-400">Green letter strokes only — no keycap, no border, no background fill (SHEN-Persian-Mono.ttf).</div>
-                      <div dir="ltr" className="terminal-ltr-grid font-shen-mono overflow-x-auto px-3 py-4 sm:px-5 sm:py-6 text-2xl sm:text-4xl leading-none text-emerald-400 select-all whitespace-nowrap">
-                        {processed.cells.map((cell, idx) => <span key={`${idx}-${cell.hex}`} className="inline-block">{cell.char}</span>)}
-                      </div>
-                    </div>
-                  )}
-
-                  {renderMode === 'mono_ttf' && (
-                    <div className="space-y-4">
-                      <div className="text-xs text-zinc-400">
-                        Live preview rendered directly from assets/SHEN-Persian-Mono.ttf (positive stroke variant, zero double-BiDi):
-                      </div>
-                      <div
-                        dir="ltr"
-                        className="terminal-ltr-grid font-shen-mono overflow-x-auto rounded border border-zinc-800 bg-zinc-900/50 px-3 py-4 sm:px-5 sm:py-6 text-2xl sm:text-4xl leading-none text-emerald-300 select-all whitespace-nowrap"
-                      >
+                      <div className="text-xs text-emerald-400">Stroke form — only coloured letters, no tile, no border, no background.</div>
+                      <div dir="ltr" className="terminal-ltr-grid font-shen-mono overflow-x-auto rounded border border-zinc-800 bg-zinc-900/50 px-3 py-4 sm:px-5 sm:py-6 text-2xl sm:text-4xl leading-none tracking-normal select-all whitespace-nowrap">
                         {processed.cells.length > 0 ? (
                           processed.cells.map((cell, idx) => (
-                            <span key={`${idx}-${cell.hex}`} className="inline-block">
-                              {cell.char === ' ' ? '\u00A0' : cell.char}
-                            </span>
+                            <span key={`${idx}-${cell.hex}`} className="inline-block" style={{color: activeColor.stroke}}>{cell.char}</span>
                           ))
                         ) : (
                           <span className="text-sm text-zinc-600">Empty</span>
