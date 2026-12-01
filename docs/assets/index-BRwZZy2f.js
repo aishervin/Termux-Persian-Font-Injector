@@ -3856,6 +3856,47 @@ stroke_fg() {
   esac
 }
 
+active_font() {
+  local live="\${HOME}/.termux/font.ttf"
+  local share="\${PREFIX:-/data/data/com.termux/files/usr}/share/shen-persian"
+  if [ -f "$live" ] && command -v cmp >/dev/null 2>&1; then
+    cmp -s "$live" "$share/SHEN-Persian-Blocks.ttf" && echo blocks && return
+    cmp -s "$live" "$share/SHEN-Persian-Mono.ttf" && echo mono && return
+  fi
+  echo unknown
+}
+
+block_preview() {
+  local name="$1" shaped
+  if [ "$(active_font)" = "blocks" ]; then
+    printf 'سلام\\n' | shen-tty --block --color "$name"
+  else
+    local bg fg
+    read -r bg fg <<< "$(tile_pair "$name")"
+    shaped=$(printf 'سلام\\n' | shen-tty --filter)
+    printf '\\033[%s;%sm%s\\033[0m\\n' "$bg" "$fg" "$shaped"
+  fi
+}
+
+stroke_preview() {
+  local name="$1" shaped fg
+  shaped=$(printf 'سلام\\n' | shen-tty --filter)
+  fg=$(stroke_fg "$name")
+  printf '\\033[%sm%s\\033[0m\\n' "$fg" "$shaped"
+}
+
+swatch() {
+  local name="$1" shaped
+  if [ "$(active_font)" = "blocks" ]; then
+    printf 'س\\n' | shen-tty --block --color "$name"
+  else
+    local bg fg
+    read -r bg fg <<< "$(tile_pair "$name")"
+    shaped=$(printf 'س\\n' | shen-tty --filter)
+    printf '\\033[%s;%sm%s\\033[0m' "$bg" "$fg" "$shaped"
+  fi
+}
+
 sample() {
   local z=$'\\u200c'
   printf '\\n'
@@ -3903,10 +3944,10 @@ fi
 echo "SHΞN™ style — current: form=$FORM colour=$COLOR"
 echo
 echo "Choose one of the two writing forms (live samples):"
-read -r TBG TFG <<< "$(tile_pair "$COLOR")"
-SHAPED=$(printf 'سلام\\n' | shen-tty --filter)
-printf ' 1)BlockTiles→\\033[%s;%sm%s\\033[0m\\n' "$TBG" "$TFG" "$SHAPED"
-printf ' 2)StrokeOnly→\\033[%sm%s\\033[0m\\n' "$(stroke_fg "$COLOR")" "$SHAPED"
+printf ' 1)BlockTiles→'
+block_preview "$COLOR"
+printf ' 2)StrokeOnly→'
+stroke_preview "$COLOR"
 echo ' (coloured tile / only coloured letters)'
 echo
 while true; do
@@ -3927,9 +3968,7 @@ echo ' Eight swatches, side by side with no gaps:'
 printf '  '
 for i in "\${!NAMES[@]}"; do
   printf '%d:' "$((i + 1))"
-  read -r TBG TFG <<< "$(tile_pair "\${NAMES[$i]}")"
-  SWATCH=$(printf 'س\\n' | shen-tty --filter)
-  printf '\\033[%s;%sm%s\\033[0m' "$TBG" "$TFG" "$SWATCH"
+  swatch "\${NAMES[$i]}"
 done
 printf '\\n'
 printf '  '
