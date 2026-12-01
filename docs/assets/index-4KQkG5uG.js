@@ -3878,31 +3878,49 @@ if [ "$#" -gt 0 ]; then
   esac
 fi
 
-echo "SHΞN™ — select writing form"
-echo "  1) Block tiles   (tile coloured, letter is the see-through part)"
-echo "  2) Stroke only   (only coloured letters, no tile / border)"
-printf 'form [1/2]: '
-IFS= read -r choice
-case "$choice" in
-  1|'') FORM=block ;;
-  2)    FORM=stroke ;;
-  *) echo "invalid choice" >&2; exit 1 ;;
-esac
+echo "SHΞN™ style — current: form=$FORM colour=$COLOR"
+echo
+echo "Choose one of the two writing forms (live samples):"
+printf '  1) Block tiles  → '; printf 'سلام\\n' | shen-tty --block --color "$COLOR"
+printf '       coloured tile, the letter is the see-through part\\n'
+printf '  2) Stroke only  → '; printf 'سلام\\n' | shen-tty --stroke --color "$COLOR"
+printf '       only coloured letters — no tile, border or background\\n'
+echo
+while true; do
+  printf 'form [1=Block / 2=Stroke, Enter keeps current]: '
+  IFS= read -r choice || exit 1
+  case "$choice" in
+    1|'') FORM=block; break ;;
+    2)    FORM=stroke; break ;;
+    *)    echo "  Type 1 or 2." ;;
+  esac
+done
 
-echo "Colours: 1) white  2) green  3) cyan  4) magenta  5) yellow  6) red  7) blue  8) inverse"
-printf 'colour [1-8]: '
-IFS= read -r choice
-case "$choice" in
-  1) set_color white   ;;
-  2|'') set_color green ;;
-  3) set_color cyan    ;;
-  4) set_color magenta ;;
-  5) set_color yellow  ;;
-  6) set_color red     ;;
-  7) set_color blue    ;;
-  8) set_color inverse ;;
-  *) echo "invalid choice" >&2; exit 1 ;;
-esac
+echo
+echo "Pick a colour — each option is shown in its real colour:"
+NAMES=(white green cyan magenta yellow red blue inverse)
+LABELS=(سفید سبز فیروزهای بنفش زرد قرمز آبی 'مشکی + سبز')
+for i in "\${!NAMES[@]}"; do
+  printf '  %d) %-12s ' "$((i + 1))" "\${LABELS[$i]}"
+  printf 'س\\n' | shen-tty --block --color "\${NAMES[$i]}"
+done
+echo
+while true; do
+  printf 'colour [1-8, Enter keeps current]: '
+  IFS= read -r choice || exit 1
+  case "$choice" in
+    '')    break ;;
+    1) set_color white;   break ;;
+    2) set_color green;   break ;;
+    3) set_color cyan;    break ;;
+    4) set_color magenta; break ;;
+    5) set_color yellow;  break ;;
+    6) set_color red;     break ;;
+    7) set_color blue;    break ;;
+    8) set_color inverse; break ;;
+    *) echo "  Type a number from 1 to 8." ;;
+  esac
+done
 
 if [ "$FORM" = "stroke" ] && [ "$COLOR" = "inverse" ]; then FG=92; fi
 save
