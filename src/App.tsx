@@ -20,7 +20,7 @@ import {
 import {downloadRepoTar, getRepoFiles} from './lib/tarBuilder';
 
 type ActiveTab = 'simulator' | 'glyphs' | 'repo' | 'guide';
-type RenderMode = 'block_ttf' | 'ansi_tile' | 'mono_ttf' | 'tile_cyan' | 'text_color';
+type RenderMode = 'block_ttf' | 'ansi_tile' | 'mono_ttf' | 'tile_cyan' | 'tile_lime' | 'text_color';
 
 const PRESETS = [
   'سلام دنیا',
@@ -126,7 +126,7 @@ export default function App() {
     }
   };
 
-  const cliCommand = `printf '%s\\n' '${inputText}' | shen-tty ${renderMode === 'ansi_tile' ? '--ansi-block' : renderMode === 'tile_cyan' ? '--tile-cyan' : renderMode === 'text_color' ? '--text-color' : '--filter'}`;
+  const cliCommand = `printf '%s\\n' '${inputText}' | shen-tty ${renderMode === 'ansi_tile' ? '--ansi-block' : renderMode === 'tile_cyan' ? '--tile-cyan' : renderMode === 'tile_lime' ? '--tile-lime' : renderMode === 'text_color' ? '--text-color' : '--filter'}`;
 
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col overflow-x-hidden">
@@ -288,12 +288,13 @@ export default function App() {
                     </p>
                   </div>
 
-                  <div className="w-full sm:w-auto grid grid-cols-2 sm:grid-cols-5 sm:inline-flex items-center gap-1 rounded-lg border border-zinc-800 bg-zinc-950 p-1">
+                  <div className="w-full sm:w-auto grid grid-cols-2 sm:grid-cols-6 sm:inline-flex items-center gap-1 rounded-lg border border-zinc-800 bg-zinc-950 p-1">
                     {(
                       [
-                        ['block_ttf', 'Block Tiles'],
+                        ['block_ttf', 'White Tile'],
                         ['ansi_tile', 'ANSI Block'],
                         ['mono_ttf', 'Clean Mono'],
+                        ['tile_lime', 'Green Tile'],
                         ['tile_cyan', 'Cyan Tile'],
                         ['text_color', 'Color Only'],
                       ] as const
@@ -382,11 +383,20 @@ export default function App() {
                     </div>
                   )}
 
+                  {renderMode === 'tile_lime' && (
+                    <div className="space-y-4">
+                      <div className="text-xs text-emerald-400">Green keycap tile with black letter — the white preset with only the tile colour changed.</div>
+                      <div dir="ltr" className="terminal-ltr-grid font-shen-blocks overflow-x-auto px-3 py-4 sm:px-5 sm:py-6 text-2xl sm:text-4xl leading-none text-emerald-300 select-all whitespace-nowrap">
+                        {processed.cells.map((cell, idx) => <span key={`${idx}-${cell.hex}`} className="inline-block">{cell.char}</span>)}
+                      </div>
+                    </div>
+                  )}
+
                   {renderMode === 'tile_cyan' && (
                     <div className="space-y-4">
                       <div className="text-xs text-cyan-400">Cyan tile glyphs, with the terminal background untouched.</div>
                       <div dir="ltr" className="terminal-ltr-grid font-shen-blocks overflow-x-auto px-3 py-4 sm:px-5 sm:py-6 text-2xl sm:text-4xl leading-none text-cyan-400 select-all whitespace-nowrap">
-                        {processed.cells.map((cell, idx) => <span key={`${idx}-${cell.hex}`} className="inline-block">{cell.char === ' ' ? '\\u00A0' : cell.char}</span>)}
+                        {processed.cells.map((cell, idx) => <span key={`${idx}-${cell.hex}`} className="inline-block">{cell.char}</span>)}
                       </div>
                     </div>
                   )}
@@ -395,7 +405,7 @@ export default function App() {
                     <div className="space-y-4">
                       <div className="text-xs text-emerald-400">Colored Persian text only — no tile, box, border, or background fill.</div>
                       <div dir="ltr" className="terminal-ltr-grid font-shen-mono overflow-x-auto px-3 py-4 sm:px-5 sm:py-6 text-2xl sm:text-4xl leading-none text-emerald-400 select-all whitespace-nowrap">
-                        {processed.cells.map((cell, idx) => <span key={`${idx}-${cell.hex}`} className="inline-block">{cell.char === ' ' ? '\\u00A0' : cell.char}</span>)}
+                        {processed.cells.map((cell, idx) => <span key={`${idx}-${cell.hex}`} className="inline-block">{cell.char}</span>)}
                       </div>
                     </div>
                   )}

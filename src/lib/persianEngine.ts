@@ -174,7 +174,11 @@ function classifyForm(cp: number): ShapedCell['formKind'] {
 }
 
 export function processTerminalLine(input: string): ProcessedLine {
-  const cps = Array.from(input).map((ch) => ch.codePointAt(0) ?? 0x20);
+  /* A plain space would occupy a full cell and show up as an empty keycap
+   * tile.  Replace it with ZWNJ: zero width (no empty block) while still
+   * breaking the join, so the last/first letter forms stay correct. */
+  const normalizedInput = input.replace(/ /g, '\u200c');
+  const cps = Array.from(normalizedInput).map((ch) => ch.codePointAt(0) ?? 0x20);
   const brokenTermuxCells = Array.from(input);
 
   // 1. Contextual Shaping
