@@ -57,13 +57,13 @@
   <li>پایهٔ حروف آغازین، میانی و پایانی دقیقاً تا لبه‌های <bdi dir="ltr"><code>x = 0</code></bdi> و <bdi dir="ltr"><code>x = 1024</code></bdi> کشیده می‌شود تا حروف متصل در سلول‌های مجاور بدون هیچ شکافی به هم بچسبند.</li>
 </ul>
 
-<h3 dir="rtl" align="right">۳. هستهٔ C99 PTY و حالات جایگزین بدون فونت</h3>
+<h3 dir="rtl" align="right">۳. هستهٔ C99 PTY و دو فرم نوشتار</h3>
 <ul dir="rtl" align="right">
-  <li>رَپِر تعاملی <bdi dir="ltr"><code>shen-tty</code></bdi> با حفظ کامل کدهای رنگی <bdi dir="ltr">ANSI</bdi> و بافرهای تمام‌صفحه (<bdi dir="ltr"><code>vim</code>, <code>htop</code>, <code>nano</code></bdi>).</li>
-  <li>پیاده‌سازی کامل لیگچر <bdi dir="ltr">لا / لأ / لإ / لآ</bdi> و حفظ ترتیب چپ‌به‌راست برای اعداد و دستورات انگلیسی داخل جملات فارسی.</li>
-  <li>حالت <bdi dir="ltr"><code>--logical</code></bdi> ترتیب تایپشده را حفظ میکند و فرمهای initial/final را آینه میکند تا حروف هم برعکس نشوند؛ جملههای بلند هنگام پیچش خط جابهجا نمیشوند (قابل ترکیب با تمهای کاشی).</li>
-  <li>دو تم کاشی آماده: <bdi dir="ltr"><code>--tile-white</code></bdi> (بلوک سفید، نوشتهٔ مشکی) ، <bdi dir="ltr"><code>--tile-green</code></bdi> (بلوک مشکی، نوشتهٔ سبز)، <bdi dir="ltr"><code>--tile-lime</code></bdi> (بلوک سبز، نوشتهٔ مشکی) و <bdi dir="ltr"><code>--tile-cyan</code></bdi>، به‌همراه حالت متن رنگی بدون بلوک <bdi dir="ltr"><code>--stroke-green</code></bdi> (معادل <bdi dir="ltr"><code>--text-color</code></bdi>) با فونت مونو — فقط حروف سبز، بدون بلوک یا حاشیه.</li>
-  <li>حالت تک‌خطی معکوس <bdi dir="ltr"><code>--ansi-block</code></bdi>، حالت ماشین‌چاپ <bdi dir="ltr"><code>--braille</code></bdi> و حالت گرافیکی <bdi dir="ltr"><code>--halfblock</code></bdi> برای سرورهای <bdi dir="ltr">SSH</bdi> بدون فونت.</li>
+  <li>رَپِر تعاملی <bdi dir="ltr"><code>shen-tty</code></bdi> با حفظ کامل کدهای ANSI و بافرهای تمامصفحه.</li>
+  <li><bdi dir="ltr"><code>--block</code></bdi> — بلوک رنگی با حرف کندهشده (فونت Blocks) و <bdi dir="ltr"><code>--stroke</code></bdi> — فقط حروف رنگی، بدون بلوک، حاشیه یا پسزمینه (فونت Mono). بقیه حالتها حذف شدند.</li>
+  <li>رنگها: white / green / cyan / magenta / yellow / red / blue / inverse با <bdi dir="ltr"><code>--color NAME</code></bdi>.</li>
+  <li>منوی نصب: <bdi dir="ltr"><code>shen-style</code></bdi> فرم و رنگ را ذخیره و فونت متناظر را اعمال میکند.</li>
+</ul>
 </ul>
 
 <h3 dir="rtl" align="right">۴. گرید کامل کاراکترهای ترمینال</h3>
@@ -112,17 +112,12 @@ shen-tty
 echo "سلام دنیا! Test 123" | shen-tty --filter
 pecho "تست ترموکس فارسی"
 
-# حالت بلوک تک‌خطی معکوس (ANSI Inverted) بدون شکاف
-echo "سلام ترموکس" | shen-tty --ansi-block
-pansi "پژوهش و توسعه"
+# دو فرم نوشتار (فقط همین دو)
+echo "سلام ترموکس" | shen-tty --block --color green   # بلوک سبز، حرف مشکی
+echo "سلام ترموکس" | shen-tty --stroke --color cyan   # فقط حروف فیروزهای، بدون بلوک
 
-# دو تم کاشی فونت Blocks: سفید/مشکی و مشکی/سبز
-echo "سلام ترموکس" | shen-tty --tile-white
-echo "سلام ترموکس" | shen-tty --tile-green
-echo "سلام ترموکس" | shen-tty --logical --tile-white  # بدون برعکس شدن جمله
-echo "سلام ترموکس" | shen-tty --tile-lime    # بلوک سبز، نوشتهٔ مشکی
-echo "سلام ترموکس" | shen-tty --tile-cyan
-echo "سلام ترموکس" | shen-tty --stroke-green  # با shen-font mono: فقط حروف سبز، بدون بلوک
+# منوی انتخاب فرم و رنگ بعد از نصب
+shen-style
 
 # جابه‌جایی فوری بین فونت‌ها در Termux و بازگردانی بکاپ قبلی
 shen-font mono

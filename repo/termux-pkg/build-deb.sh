@@ -34,6 +34,7 @@ chmod 755 "$STAGE" "$STAGE/DEBIAN" "$STAGE/$PREFIX_SUB" \
 
 install -m 755 build/shen-tty "$STAGE/$PREFIX_SUB/bin/shen-tty"
 install -m 755 termux-pkg/shen-font "$STAGE/$PREFIX_SUB/bin/shen-font"
+install -m 755 termux-pkg/shen-style "$STAGE/$PREFIX_SUB/bin/shen-style"
 install -m 644 assets/SHEN-Persian-Blocks.ttf \
   "$STAGE/$PREFIX_SUB/share/shen-persian/SHEN-Persian-Blocks.ttf"
 install -m 644 assets/SHEN-Persian-Mono.ttf \
@@ -51,7 +52,8 @@ Installed-Size: $(du -sk "$STAGE" | cut -f1)
 Description: SHEN Termux Persian Font Injector and RTL PTY Shaper
  Injects a negative-squared Persian block-tile font (style of 🅷🅴🅻🅻🅾)
  and a zero-gap monospace variant, and provides the shen-tty PTY wrapper
- with BiDi shaping plus the shen-font switcher.
+ with BiDi shaping, the two writing forms (block tiles / coloured strokes),
+ the shen-font switcher, and the shen-style form-colour menu.
 EOF
 
 cat > "$STAGE/DEBIAN/postinst" <<'EOF'

@@ -1,0 +1,135 @@
+#!/bin/sh
+# SHΞN style picker — choose ONE of two writing forms and a colour.
+# Re-exec under bash: /usr/bin/env does not exist on Termux/Android.
+if [ -z "${BASH_VERSION:-}" ]; then exec bash "$0" "$@"; fi
+set -euo pipefail
+
+CFG_DIR="${HOME}/.config/shen"
+CFG="${CFG_DIR}/style"
+
+FORM="block"
+COLOR="green"
+FG="92"
+BG="40"
+
+load() {
+  [ -f "$CFG" ] || return 0
+  while IFS='=' read -r k v; do
+    case "$k" in
+      FORM)  [ -n "$v" ] && FORM="$v" ;;
+      COLOR) [ -n "$v" ] && COLOR="$v" ;;
+      FG)    [ -n "$v" ] && FG="$v" ;;
+      BG)    [ -n "$v" ] && BG="$v" ;;
+    esac
+  done < "$CFG"
+}
+
+set_color() {
+  case "$1" in
+    white)   FG=97; BG=40  ;;
+    green)   FG=92; BG=40  ;;
+    cyan)    FG=96; BG=40  ;;
+    magenta) FG=95; BG=40  ;;
+    yellow)  FG=93; BG=40  ;;
+    red)     FG=91; BG=40  ;;
+    blue)    FG=94; BG=40  ;;
+    inverse) FG=30; BG=102 ;;
+    *) echo "shen-style: unknown colour '$1'" >&2; return 1 ;;
+  esac
+  COLOR="$1"
+  # The stroke form has no tile: `inverse` degrades to bright green strokes.
+  if [ "$FORM" = "stroke" ] && [ "$COLOR" = "inverse" ]; then FG=92; fi
+}
+
+save() {
+  mkdir -p "$CFG_DIR"
+  {
+    echo "FORM=$FORM"
+    echo "COLOR=$COLOR"
+    echo "FG=$FG"
+    echo "BG=$BG"
+  } > "$CFG"
+}
+
+apply_font() {
+  if command -v shen-font >/dev/null 2>&1; then
+    if [ "$FORM" = "stroke" ]; then shen-font mono; else shen-font blocks; fi
+  fi
+}
+
+sample() {
+  local z=$'\u200c'
+  printf '\n'
+  printf '%s\n%s\n' "سلام${z}من${z}شروین${z}هستم" \
+                   "اینها${z}دلخوشی${z}های${z}کوچک${z}من${z}هستند" \
+    | shen-tty "--$FORM"
+  printf '\n'
+}
+
+load
+
+if [ "$#" -gt 0 ]; then
+  case "$1" in
+    --show)
+      echo "form=$FORM color=$COLOR fg=$FG bg=$BG"
+      exit 0
+      ;;
+    --form|--color)
+      while [ "$#" -gt 0 ]; do
+        case "$1" in
+          --form)
+            [ "$#" -ge 2 ] || { echo "--form needs block|stroke" >&2; exit 2; }
+            case "$2" in block|stroke) FORM="$2" ;; *) echo "bad form" >&2; exit 2 ;; esac
+            shift 2 ;;
+          --color)
+            [ "$#" -ge 2 ] || { echo "--color needs a name" >&2; exit 2; }
+            set_color "$2"
+            shift 2 ;;
+          *) echo "shen-style: unknown argument '$1'" >&2; exit 2 ;;
+        esac
+      done
+      save
+      apply_font
+      echo "SHΞN style -> form=$FORM color=$COLOR"
+      sample
+      exit 0
+      ;;
+    *)
+      echo "usage: shen-style [--show | --form block|stroke --color NAME]" >&2
+      exit 2
+      ;;
+  esac
+fi
+
+echo "SHΞN™ — select writing form"
+echo "  1) Block tiles   (tile coloured, letter is the see-through part)"
+echo "  2) Stroke only   (only coloured letters, no tile / border)"
+printf 'form [1/2]: '
+IFS= read -r choice
+case "$choice" in
+  1|'') FORM=block ;;
+  2)    FORM=stroke ;;
+  *) echo "invalid choice" >&2; exit 1 ;;
+esac
+
+echo "Colours: 1) white  2) green  3) cyan  4) magenta  5) yellow  6) red  7) blue  8) inverse"
+printf 'colour [1-8]: '
+IFS= read -r choice
+case "$choice" in
+  1) set_color white   ;;
+  2|'') set_color green ;;
+  3) set_color cyan    ;;
+  4) set_color magenta ;;
+  5) set_color yellow  ;;
+  6) set_color red     ;;
+  7) set_color blue    ;;
+  8) set_color inverse ;;
+  *) echo "invalid choice" >&2; exit 1 ;;
+esac
+
+if [ "$FORM" = "stroke" ] && [ "$COLOR" = "inverse" ]; then FG=92; fi
+save
+apply_font
+echo "SHΞN style saved -> $CFG"
+sample
+echo "Done. Open a new Termux session if the font has not refreshed."

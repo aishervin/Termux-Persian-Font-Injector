@@ -32,6 +32,7 @@ install: all
 	install -d $(DESTDIR)$(PREFIX)/bin $(DESTDIR)$(PREFIX)/share/shen-persian
 	install -m 755 $(TARGET) $(DESTDIR)$(PREFIX)/bin/shen-tty
 	install -m 755 termux-pkg/shen-font $(DESTDIR)$(PREFIX)/bin/shen-font
+	install -m 755 termux-pkg/shen-style $(DESTDIR)$(PREFIX)/bin/shen-style
 	install -m 644 assets/SHEN-Persian-Blocks.ttf $(DESTDIR)$(PREFIX)/share/shen-persian/
 	install -m 644 assets/SHEN-Persian-Mono.ttf $(DESTDIR)$(PREFIX)/share/shen-persian/
 	@if [ -d "$$HOME/.termux" ] || [ -n "$$TERMUX_VERSION" ]; then \
@@ -42,7 +43,7 @@ install: all
 	fi
 
 uninstall:
-	rm -f $(DESTDIR)$(PREFIX)/bin/shen-tty $(DESTDIR)$(PREFIX)/bin/shen-font
+	rm -f $(DESTDIR)$(PREFIX)/bin/shen-tty $(DESTDIR)$(PREFIX)/bin/shen-font $(DESTDIR)$(PREFIX)/bin/shen-style
 
 deb: all
 	bash termux-pkg/build-deb.sh

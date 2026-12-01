@@ -62,6 +62,7 @@ fi
 [ -f "$REPO_DIR/assets/SHEN-Persian-Mono.ttf" ] && install -m 644 "$REPO_DIR/assets/SHEN-Persian-Mono.ttf" "$PREFIX_DIR/share/shen-persian/SHEN-Persian-Mono.ttf"
 
 install -m 755 "$REPO_DIR/termux-pkg/shen-font" "$PREFIX_DIR/bin/shen-font"
+install -m 755 "$REPO_DIR/termux-pkg/shen-style" "$PREFIX_DIR/bin/shen-style"
 chmod 644 "$PREFIX_DIR/share/shen-persian/SHEN-Persian-Blocks.ttf" 2>/dev/null || true
 chmod 644 "$PREFIX_DIR/share/shen-persian/SHEN-Persian-Mono.ttf" 2>/dev/null || true
 
@@ -86,18 +87,19 @@ fi
 append_rc_helpers() {
   local rc_file="$1"
   [ -f "$rc_file" ] || touch "$rc_file"
-  if ! grep -q "# >>> SHEN Persian Font Injector >>>" "$rc_file"; then
+  if ! grep -q "# >>> SHEN Persian Font Injector v2 >>>" "$rc_file"; then
+    sed -i '/alias pansi=/d; /alias pblock=/d' "$rc_file" 2>/dev/null || true
     cat >> "$rc_file" <<'EOF'
 
-# >>> SHEN Persian Font Injector >>>
+# >>> SHEN Persian Font Injector v2 >>>
 alias shen-on='exec shen-tty'
 alias pecho='shen-tty --filter <<<'
-alias pansi='shen-tty --ansi-block <<<'
-alias pblock='shen-tty --braille <<<'
+alias pblock='shen-tty --block <<<'
+alias pstroke='shen-tty --stroke <<<'
 pcat() { shen-tty --filter < "$1"; }
-# <<< SHEN Persian Font Injector <<<
+# <<< SHEN Persian Font Injector v2 <<<
 EOF
-    echo "==> Added shell helpers (shen-on, pecho, pansi, pblock, pcat) to $rc_file"
+    echo "==> Added shell helpers (shen-on, pecho, pblock, pstroke, pcat) to $rc_file"
   fi
 }
 
@@ -110,7 +112,16 @@ fi
 echo ""
 echo "Installation complete!"
 echo "  shen-tty              -> Launch interactive RTL Persian shell"
+echo "  shen-style            -> Menu: pick form (block/stroke) + colour"
+echo "  shen-tty --block      -> Block tiles   (shen-font blocks)"
+echo "  shen-tty --stroke     -> Coloured letters only (shen-font mono)"
+echo "  pblock / pstroke      -> Short aliases of the two forms"
 echo "  shen-font mono        -> Switch Termux font to Zero-Gap Clean Mono"
 echo "  shen-font blocks      -> Switch Termux font to Negative Block Tiles"
-echo "  pecho \"سلام دنیا\"     -> Print shaped Persian line"
-echo "  pansi \"سلام دنیا\"     -> Print single-line ANSI inverted tiles"
+if [ -t 0 ]; then
+  echo ""
+  echo "==> Opening form/colour menu..."
+  shen-style || true
+else
+  echo "Run 'shen-style' to open the form/colour menu."
+fi

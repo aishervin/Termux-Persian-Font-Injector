@@ -1,6 +1,6 @@
 # SHΞN™ Termux Persian Font Injector
 
-> حل همیشگی مشکل نمایش و تایپ فارسی در ترمینال Termux (اندروید) و ترمینال‌های لینوکسی — ترکیبی از **فونت کاشی مربعی (`Block Tiles`)**، **فونت مونو بدون شکاف (`Clean Mono`)**، **موتور PTY BiDi/Shaping** و **حالت بلوک تک‌خطی ANSI (`--ansi-block`)**.
+> حل همیشگی مشکل نمایش و تایپ فارسی در ترمینال Termux — دو فرم نوشتار (بلوک / استروک) با منوی رنگ.
 
 ---
 
@@ -12,7 +12,7 @@ Standard terminal emulators (including stock Termux) render characters cell-by-c
 
 1. **Negative-Squared Block-Tile Font (`SHEN-Persian-Blocks.ttf`)**: Inspired by `🅷🅴🅻🅻🅾 🆆🅾🆁🅻🅳`, every Persian letter form (`U+FB50–U+FDFF`, `U+FE70–U+FEFF`) is carved inside a 1-cell chamfered square keycap tile in **one single terminal row**.
 2. **Zero-Gap Clean Mono Font (`SHEN-Persian-Mono.ttf`)**: `1024 UPEM` edge-to-edge (`pad_x = 0, pixel_w = 64`) positive-stroke monospace font so connected Initial/Medial/Final strokes weld seamlessly across adjacent cells.
-3. **Real-Time PTY Wrapper (`shen-tty`) + Stock Fallbacks**: Preserves ANSI escape codes and alternate buffers (`vim`, `htop`, `nano`), handles Lam-Alef ligatures and BiDi reordering, and includes `--tile-white` (white keycap / black letter), `--tile-green` (black tile / green letter), `--tile-lime` (green tile / black letter), `--tile-cyan` (cyan tile), `--stroke-green`/`--text-color` (green strokes only, no tile/background — use with `shen-font mono`), `--logical` (keep typed order with mirrored initial/final forms), `--ansi-block`, `--braille`, and `--halfblock` modes.
+3. **Real-Time PTY Wrapper (`shen-tty`)**: Preserves ANSI codes and alternate buffers, handles Lam-Alef and BiDi, and exposes exactly two forms — `--block` (coloured tile, transparent letter) and `--stroke` (coloured letters only, no tile/border/background) — with eight colours via `--color NAME`. All legacy modes were removed; `shen-style` is the post-install form/colour menu.
 
 ---
 
@@ -45,16 +45,12 @@ shen-font restore
 # Filter any command output
 echo "سلام دنیا! Test 123" | shen-tty --filter
 
-# Single-line inverted block tiles on stock terminal fonts
-echo "سلام ترموکس" | shen-tty --ansi-block
+# The only two writing forms
+echo "سلام ترموکس" | shen-tty --block --color green   # coloured tile, transparent letter
+echo "سلام ترموکس" | shen-tty --stroke --color cyan   # coloured letters only
 
-# Two keycap presets for SHEN-Persian-Blocks.ttf
-echo "سلام ترموکس" | shen-tty --tile-white   # white tile, black letter
-echo "سلام ترموکس" | shen-tty --tile-green   # black tile, neon-green letter
-echo "سلام ترموکس" | shen-tty --logical --tile-white  # keep typed order
-echo "سلام ترموکس" | shen-tty --tile-lime    # green tile, black letter
-echo "سلام ترموکس" | shen-tty --tile-cyan    # cyan tile
-echo "سلام ترموکس" | shen-tty --stroke-green  # green strokes only (needs shen-font mono)
+# Post-install form/colour menu
+shen-style
 ```
 
 ---
