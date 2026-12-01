@@ -1324,7 +1324,141 @@ ASCII_5X7 = {
     '.': ["00000","00000","00000","00000","00000","00100","00100"],
     '!': ["00100","00100","00100","00100","00100","00000","00100"],
     '$': ["00100","01111","10100","01110","00101","11110","00100"],
+    '"': ["01010","01010","00000","00000","00000","00000","00000"],
+    '#': ["01010","01010","11111","01010","11111","01010","01010"],
+    '%': ["11001","11011","00100","01000","11011","10011","00000"],
+    '&': ["01100","10010","10100","01000","10101","10010","01101"],
+    "'": ["00100","00100","00000","00000","00000","00000","00000"],
+    '(': ["00010","00100","01000","01000","01000","00100","00010"],
+    ')': ["01000","00100","00010","00010","00010","00100","01000"],
+    '*': ["00000","10101","01110","11111","01110","10101","00000"],
+    '+': ["00000","00100","00100","11111","00100","00100","00000"],
+    ',': ["00000","00000","00000","00000","00110","00100","01000"],
+    ';': ["00000","00110","00110","00000","00110","00100","01000"],
+    '<': ["00010","00100","01000","10000","01000","00100","00010"],
+    '=': ["00000","00000","11111","00000","11111","00000","00000"],
+    '>': ["01000","00100","00010","00001","00010","00100","01000"],
+    '?': ["01110","10001","00001","00110","00100","00000","00100"],
+    '@': ["01110","10001","10111","10101","10111","10000","01110"],
+    '[': ["01110","01000","01000","01000","01000","01000","01110"],
+    '\\': ["10000","01000","00100","00010","00001","00000","00000"],
+    ']': ["01110","00010","00010","00010","00010","00010","01110"],
+    '^': ["00100","01010","10001","00000","00000","00000","00000"],
+    '`': ["01000","00100","00000","00000","00000","00000","00000"],
+    '{': ["00010","00100","00100","01000","00100","00100","00010"],
+    '|': ["00100","00100","00100","00100","00100","00100","00100"],
+    '}': ["01000","00100","00100","00010","00100","00100","01000"],
+    '~': ["00000","00000","01001","10110","00000","00000","00000"],
 }
+
+# --- Box-drawing + block-element glyphs (16x16, full-bleed) -----------------
+# A terminal font must ship these itself: Android font fallback renders them
+# from a proportional font, which shreds TUI frames and progress bars.
+BOX_SINGLE = (7, 8)     # 2-cell-thick single line, exactly centred in the cell
+BOX_DOUBLE = (6, 9)     # two 1-cell-thick strokes, centred
+
+
+def _blank_grid():
+    return [["." for _ in range(16)] for _ in range(16)]
+
+
+def _fill(grid, x0, y0, x1, y1):
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            grid[y][x] = "#"
+
+
+def _as_art(grid):
+    return ["".join(row) for row in grid]
+
+
+def _box_glyph(hlines=(), vlines=()):
+    """hlines: (x0, x1, y) segments, vlines: (y0, y1, x) segments."""
+    g = _blank_grid()
+    for x0, x1, y in hlines:
+        _fill(g, x0, y, x1, y)
+    for y0, y1, x in vlines:
+        _fill(g, x, y0, x, y1)
+    return _as_art(g)
+
+
+def _shade_glyph(kind):
+    g = _blank_grid()
+    for y in range(16):
+        for x in range(16):
+            if kind == "light":
+                on = (x + y) % 4 == 0
+            elif kind == "medium":
+                on = (x + y) % 2 == 0
+            else:
+                on = (x + y) % 4 != 3
+            if on:
+                g[y][x] = "#"
+    return _as_art(g)
+
+
+def build_box_drawing_art():
+    t0, t1 = BOX_SINGLE
+    d0, d1 = BOX_DOUBLE
+    h_full = [(0, 15, y) for y in range(t0, t1 + 1)]
+    v_full = [(0, 15, x) for x in range(t0, t1 + 1)]
+    dh_full = [(0, 15, y) for y in (d0, d1)]
+    dv_full = [(0, 15, x) for x in (d0, d1)]
+
+    art = {
+        # single-line junctions
+        0x2500: _box_glyph(h_full),                                   # ─
+        0x2502: _box_glyph(vlines=v_full),                            # │
+        0x250C: _box_glyph([(7, 15, 7), (7, 15, 8)],
+                           [(7, 15, 7), (7, 15, 8)]),                 # ┌
+        0x2510: _box_glyph([(0, 8, 7), (0, 8, 8)],
+                           [(7, 15, 7), (7, 15, 8)]),                 # ┐
+        0x2514: _box_glyph([(7, 15, 7), (7, 15, 8)],
+                           [(0, 8, 7), (0, 8, 8)]),                   # └
+        0x2518: _box_glyph([(0, 8, 7), (0, 8, 8)],
+                           [(0, 8, 7), (0, 8, 8)]),                   # ┘
+        0x251C: _box_glyph([(7, 15, 7), (7, 15, 8)], v_full),         # ├
+        0x2524: _box_glyph([(0, 8, 7), (0, 8, 8)], v_full),           # ┤
+        0x252C: _box_glyph(h_full, [(7, 15, 7), (7, 15, 8)]),         # ┬
+        0x2534: _box_glyph(h_full, [(0, 8, 7), (0, 8, 8)]),           # ┴
+        0x253C: _box_glyph(h_full, v_full),                           # ┼
+        # double-line junctions
+        0x2550: _box_glyph(dh_full),                                  # ═
+        0x2551: _box_glyph(vlines=dv_full),                           # ║
+        0x2554: _box_glyph([(6, 15, 6), (9, 15, 9)],
+                           [(6, 15, 6), (9, 15, 9)]),                 # ╔
+        0x2557: _box_glyph([(0, 9, 6), (0, 6, 9)],
+                           [(6, 15, 9), (9, 15, 6)]),                 # ╗
+        0x255A: _box_glyph([(6, 15, 9), (9, 15, 6)],
+                           [(0, 9, 6), (0, 6, 9)]),                   # ╚
+        0x255D: _box_glyph([(0, 9, 9), (0, 6, 6)],
+                           [(0, 9, 9), (0, 6, 6)]),                   # ╝
+        0x2560: _box_glyph([(6, 15, 6), (9, 15, 9)], dv_full),        # ╠
+        0x2563: _box_glyph([(0, 9, 6), (0, 6, 9)], dv_full),          # ╣
+        0x2566: _box_glyph(dh_full, [(9, 15, 7), (9, 15, 8)]),        # ╦
+        0x2569: _box_glyph(dh_full, [(0, 6, 7), (0, 6, 8)]),          # ╩
+        0x256C: _box_glyph(dh_full, dv_full),                         # ╬
+        # block elements
+        0x2580: _box_glyph([(0, 15, y) for y in range(0, 8)]),        # ▀
+        0x2584: _box_glyph([(0, 15, y) for y in range(8, 16)]),       # ▄
+        0x2588: _box_glyph([(0, 15, y) for y in range(0, 16)]),       # █
+        0x258C: _box_glyph([(0, 7, y) for y in range(0, 16)]),        # ▌
+        0x2590: _box_glyph([(8, 15, y) for y in range(0, 16)]),       # ▐
+        0x2594: _box_glyph([(0, 15, y) for y in range(0, 2)]),        # ▔
+        0x2595: _box_glyph([(14, 15, y) for y in range(0, 16)]),      # ▕
+        0x2591: _shade_glyph("light"),                                # ░
+        0x2592: _shade_glyph("medium"),                               # ▒
+        0x2593: _shade_glyph("dark"),                                 # ▓
+    }
+    # Lower/left fractional blocks (progress bars, gauge widgets).
+    for cp, top in ((0x2581, 15), (0x2582, 14), (0x2583, 13),
+                    (0x2585, 11), (0x2586, 10), (0x2587, 9)):
+        art[cp] = _box_glyph([(0, 15, y) for y in range(top, 16)])
+    for cp, right in ((0x2589, 13), (0x258A, 11), (0x258B, 9),
+                      (0x258D, 5), (0x258E, 3), (0x258F, 1)):
+        art[cp] = _box_glyph([(0, right, y) for y in range(0, 16)])
+    return art
+
 
 
 def embed_5x7(pattern):
@@ -1354,7 +1488,7 @@ def to_negative_block_tile(art):
     return out
 
 
-def encode_simple_glyph(art_rows, pad_x=PAD_X, pixel_w=PIXEL_W):
+def encode_simple_glyph(art_rows, pad_x=PAD_X, pixel_w=PIXEL_W, pixel_h=PIXEL_H):
     rects = []
     for y_idx, row in enumerate(art_rows):
         x = 0
@@ -1365,8 +1499,8 @@ def encode_simple_glyph(art_rows, pad_x=PAD_X, pixel_w=PIXEL_W):
                     x_end += 1
                 x0 = pad_x + x * pixel_w
                 x1 = pad_x + x_end * pixel_w
-                y1 = ASCENT - y_idx * PIXEL_H
-                y0 = y1 - PIXEL_H
+                y1 = ASCENT - y_idx * pixel_h
+                y0 = y1 - pixel_h
                 rects.append((x0, y0, x1, y1))
                 x = x_end
             else:
@@ -1478,7 +1612,15 @@ def build_name_table(family_name):
     return header + bytes(entries) + bytes(storage)
 
 
-def build_ttf(glyph_map, out_path, family_name, pad_x=PAD_X, pixel_w=PIXEL_W):
+def build_ttf(glyph_map, out_path, family_name, pad_x=PAD_X, pixel_w=PIXEL_W,
+              bleed=None):
+    """Build a monospace TrueType font.
+
+    ``bleed`` is a set of codepoints (box-drawing / block elements) that must
+    touch all four cell edges so grid lines join seamlessly even in the padded
+    Block-Tiles profile.
+    """
+    bleed = bleed or set()
     sorted_cps = sorted(glyph_map.keys())
     cp_to_gid = {cp: idx + 1 for idx, cp in enumerate(sorted_cps)}
 
@@ -1488,7 +1630,12 @@ def build_ttf(glyph_map, out_path, family_name, pad_x=PAD_X, pixel_w=PIXEL_W):
 
     cur_off = 0
     for cp in sorted_cps:
-        gbytes = encode_simple_glyph(glyph_map[cp], pad_x=pad_x, pixel_w=pixel_w)
+        if cp in bleed:
+            gbytes = encode_simple_glyph(glyph_map[cp], pad_x=0, pixel_w=64,
+                                         pixel_h=64)
+        else:
+            gbytes = encode_simple_glyph(glyph_map[cp], pad_x=pad_x,
+                                         pixel_w=pixel_w)
         glyf_chunks.append(gbytes)
         cur_off += len(gbytes)
         loca_offsets.append(cur_off)
@@ -1563,6 +1710,12 @@ def build_ttf(glyph_map, out_path, family_name, pad_x=PAD_X, pixel_w=PIXEL_W):
     print(f"Generated {out_path} ({len(full_font)} bytes, {num_glyphs} glyphs)")
 
 
+def is_persian_tile_cp(cp):
+    """Only Persian/Arabic presentation forms and Persian digits become tiles."""
+    return (0xFB50 <= cp <= 0xFDFF) or (0xFE70 <= cp <= 0xFEFF) or \
+        (0x06F0 <= cp <= 0x06F9)
+
+
 if __name__ == "__main__":
     populate_persian_art()
 
@@ -1573,13 +1726,15 @@ if __name__ == "__main__":
         if "A" <= ch <= "Z":
             GLYPH_ART_16[ord(ch.lower())] = art
 
+    # Box-drawing / block elements are drawn edge-to-edge so TUIs keep their grid.
+    box_art = build_box_drawing_art()
+    GLYPH_ART_16.update(box_art)
+    full_bleed = set(box_art)
+
     # Build 1) Negative Squared Block-Tile Font (style of 🅷🅴🅻🅻🅾)
     block_glyphs = {}
     for cp, art in GLYPH_ART_16.items():
-        if cp == 0x0020:
-            block_glyphs[cp] = art
-        elif cp >= 0x0600:
-            # All Persian glyphs & digits rendered inside 🅷-style negative square tiles
+        if is_persian_tile_cp(cp):
             block_glyphs[cp] = to_negative_block_tile(art)
         else:
             block_glyphs[cp] = art
@@ -1590,5 +1745,7 @@ if __name__ == "__main__":
     )
     out_mono = os.path.join(os.path.dirname(out_blocks), "SHEN-Persian-Mono.ttf")
 
-    build_ttf(block_glyphs, out_blocks, "SHEN Persian Blocks", pad_x=32, pixel_w=60)
-    build_ttf(GLYPH_ART_16, out_mono, "SHEN Persian Mono", pad_x=0, pixel_w=64)
+    build_ttf(block_glyphs, out_blocks, "SHEN Persian Blocks", pad_x=32,
+              pixel_w=60, bleed=full_bleed)
+    build_ttf(GLYPH_ART_16, out_mono, "SHEN Persian Mono", pad_x=0,
+              pixel_w=64, bleed=full_bleed)
