@@ -12,7 +12,7 @@ Standard terminal emulators (including stock Termux) render characters cell-by-c
 
 1. **Negative-Squared Block-Tile Font (`SHEN-Persian-Blocks.ttf`)**: Inspired by `🅷🅴🅻🅻🅾 🆆🅾🆁🅻🅳`, every Persian letter form (`U+FB50–U+FDFF`, `U+FE70–U+FEFF`) is carved inside a 1-cell chamfered square keycap tile in **one single terminal row**.
 2. **Zero-Gap Clean Mono Font (`SHEN-Persian-Mono.ttf`)**: `1024 UPEM` edge-to-edge (`pad_x = 0, pixel_w = 64`) positive-stroke monospace font so connected Initial/Medial/Final strokes weld seamlessly across adjacent cells.
-3. **Real-Time PTY Wrapper (`shen-tty`) + Stock Fallbacks**: Preserves ANSI escape codes and alternate buffers (`vim`, `htop`, `nano`), handles Lam-Alef ligatures and BiDi reordering, and includes `--tile-white` (white keycap / black letter), `--tile-green`, `--tile-cyan` (cyan tile), `--text-color` (colored text, no tile/background), `--logical` (keep typed order), `--ansi-block`, `--braille`, and `--halfblock` modes.
+3. **Real-Time PTY Wrapper (`shen-tty`) + Stock Fallbacks**: Preserves ANSI escape codes and alternate buffers (`vim`, `htop`, `nano`), handles Lam-Alef ligatures and BiDi reordering, and includes `--tile-white` (white keycap / black letter), `--tile-green`, `--tile-cyan` (cyan tile), `--text-color` (colored text, no tile/background), `--logical` (keep typed order with mirrored initial/final forms), `--ansi-block`, `--braille`, and `--halfblock` modes.
 
 ---
 

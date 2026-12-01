@@ -311,6 +311,26 @@ static inline size_t shen_bidi_visual_order(const uint32_t *shaped, size_t len,
   return n;
 }
 
+/* Initial/final forms are horizontal mirror images.  In --logical mode the
+ * glyphs are displayed left-to-right, so swap them to keep the pen strokes on
+ * the correct side of each letter.  Both members exist in the shipped TTFs. */
+static const uint16_t shen_ltr_form_pairs[][2] = {
+    {0xFB57, 0xFB58}, {0xFB7B, 0xFB7C}, {0xFB8F, 0xFB90}, {0xFB93, 0xFB94},
+    {0xFBFD, 0xFBFE}, {0xFE90, 0xFE91}, {0xFE96, 0xFE97}, {0xFE9A, 0xFE9B},
+    {0xFE9E, 0xFE9F}, {0xFEA2, 0xFEA3}, {0xFEA6, 0xFEA7}, {0xFEB2, 0xFEB3},
+    {0xFEB6, 0xFEB7}, {0xFEBA, 0xFEBB}, {0xFEBE, 0xFEBF}, {0xFEC2, 0xFEC3},
+    {0xFEC6, 0xFEC7}, {0xFECA, 0xFECB}, {0xFECE, 0xFECF}, {0xFED2, 0xFED3},
+    {0xFED6, 0xFED7}, {0xFEDA, 0xFEDB}, {0xFEDE, 0xFEDF}, {0xFEE2, 0xFEE3},
+    {0xFEE6, 0xFEE7}, {0xFEEA, 0xFEEB}, {0xFEF2, 0xFEF3}};
+
+static inline uint32_t shen_ltr_form(uint32_t cp) {
+  for (size_t i = 0; i < sizeof(shen_ltr_form_pairs) / sizeof(shen_ltr_form_pairs[0]); i++) {
+    if (cp == shen_ltr_form_pairs[i][0]) return shen_ltr_form_pairs[i][1];
+    if (cp == shen_ltr_form_pairs[i][1]) return shen_ltr_form_pairs[i][0];
+  }
+  return cp;
+}
+
 /* Process a single line (without trailing \n), preserving ANSI CSI sequences */
 static inline size_t shen_process_line_ex(const char *line, size_t len,
                                           char *out_utf8, size_t out_cap,
@@ -375,7 +395,8 @@ static inline size_t shen_process_line_ex(const char *line, size_t len,
       vis_len = shen_bidi_visual_order(shaped_cp, sh_len, visual_cp, len + 4);
     } else {
       vis_len = sh_len < len + 4 ? sh_len : len + 4;
-      memcpy(visual_cp, shaped_cp, vis_len * sizeof(uint32_t));
+      for (size_t k = 0; k < vis_len; k++)
+        visual_cp[k] = shen_ltr_form(shaped_cp[k]);
     }
     for (size_t k = 0; k < vis_len; k++) {
       if (written + 4 >= out_cap) break;

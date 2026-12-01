@@ -110,9 +110,10 @@ import subprocess
 import sys
 
 binp = sys.argv[1]
-out = subprocess.run([binp, "--logical"], input="سلام\n".encode(),
+out = subprocess.run([binp, "--logical"], input="سلام من\n".encode(),
                      stdout=subprocess.PIPE, check=True).stdout.decode().rstrip("\n")
-assert out.startswith("\ufeb3\ufefc\ufee1"), "logical order should start with س + لا + م"
+assert out.startswith("\ufeb2\ufefc\ufee1"), "logical order should start with mirrored س + لا + م"
+assert out[4:6] == "\ufee2\ufee7", "من should use mirrored final/initial forms"
 plain = subprocess.run([binp, "--filter"], input="سلام\n".encode(),
                        stdout=subprocess.PIPE, check=True).stdout.decode().rstrip("\n")
 assert out != plain, "logical and visual output must differ"

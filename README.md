@@ -61,7 +61,7 @@
 <ul dir="rtl" align="right">
   <li>رَپِر تعاملی <bdi dir="ltr"><code>shen-tty</code></bdi> با حفظ کامل کدهای رنگی <bdi dir="ltr">ANSI</bdi> و بافرهای تمام‌صفحه (<bdi dir="ltr"><code>vim</code>, <code>htop</code>, <code>nano</code></bdi>).</li>
   <li>پیاده‌سازی کامل لیگچر <bdi dir="ltr">لا / لأ / لإ / لآ</bdi> و حفظ ترتیب چپ‌به‌راست برای اعداد و دستورات انگلیسی داخل جملات فارسی.</li>
-  <li>حالت <bdi dir="ltr"><code>--logical</code></bdi> ترتیب تایپشده را حفظ میکند تا جملههای بلند هنگام پیچش خط برعکس و جابهجا نشوند (قابل ترکیب با تمهای کاشی).</li>
+  <li>حالت <bdi dir="ltr"><code>--logical</code></bdi> ترتیب تایپشده را حفظ میکند و فرمهای initial/final را آینه میکند تا حروف هم برعکس نشوند؛ جملههای بلند هنگام پیچش خط جابهجا نمیشوند (قابل ترکیب با تمهای کاشی).</li>
   <li>دو تم کاشی آماده: <bdi dir="ltr"><code>--tile-white</code></bdi> (بلوک سفید، نوشتهٔ مشکی) ، <bdi dir="ltr"><code>--tile-green</code></bdi> و <bdi dir="ltr"><code>--tile-cyan</code></bdi>، به‌همراه حالت متن رنگی بدون بلوک <bdi dir="ltr"><code>--text-color</code></bdi> روی فونت <bdi dir="ltr">Blocks</bdi>.</li>
   <li>حالت تک‌خطی معکوس <bdi dir="ltr"><code>--ansi-block</code></bdi>، حالت ماشین‌چاپ <bdi dir="ltr"><code>--braille</code></bdi> و حالت گرافیکی <bdi dir="ltr"><code>--halfblock</code></bdi> برای سرورهای <bdi dir="ltr">SSH</bdi> بدون فونت.</li>
 </ul>
