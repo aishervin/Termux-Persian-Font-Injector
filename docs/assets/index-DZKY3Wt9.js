@@ -3867,16 +3867,15 @@ stroke_fg() {
 # No coloured background in previews — only foreground ink.  A background
 # would leak into the tile padding (or into plain cells under the Mono font)
 # and show up as a visible frame.
+# Previews are schematic and font-independent: a coloured bar means the tile
+# form, coloured plain letters mean the stroke form.  Rendering the real glyphs
+# here would depend on which font the current session has cached.
 block_preview() {
-  local name="$1" preview_name="$1"
-  [ "$preview_name" = inverse ] && preview_name=green
-  printf 'سلام\\n' | shen-tty --block --color "$preview_name"
+  printf '\\033[%sm████\\033[0m\\n' "$(stroke_fg "$1")"
 }
 
 stroke_preview() {
-  local shaped
-  shaped=$(printf 'سلام\\n' | shen-tty --filter)
-  printf '\\033[%sm%s\\033[0m\\n' "$(stroke_fg "$1")" "$shaped"
+  printf '\\033[%msalam\\033[0m\\n' "$(stroke_fg "$1")"
 }
 
 swatch() {
