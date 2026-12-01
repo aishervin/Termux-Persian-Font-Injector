@@ -57,6 +57,28 @@ apply_font() {
   fi
 }
 
+tile_pair() {
+  case "$1" in
+    white)   echo '47 30' ;;
+    green)   echo '42 30' ;;
+    cyan)    echo '46 30' ;;
+    magenta) echo '45 30' ;;
+    yellow)  echo '43 30' ;;
+    red)     echo '41 30' ;;
+    blue)    echo '44 30' ;;
+    inverse) echo '40 92' ;;
+    *)       echo '42 30' ;;
+  esac
+}
+
+stroke_fg() {
+  case "$1" in
+    white) echo 97 ;; green) echo 92 ;; cyan) echo 96 ;; magenta) echo 95 ;;
+    yellow) echo 93 ;; red) echo 91 ;; blue) echo 94 ;; inverse) echo 92 ;;
+    *) echo 92 ;;
+  esac
+}
+
 sample() {
   local z=$'\u200c'
   printf '\n'
@@ -104,8 +126,9 @@ fi
 echo "SHΞN™ style — current: form=$FORM colour=$COLOR"
 echo
 echo "Choose one of the two writing forms (live samples):"
-printf ' 1)BlockTiles→'; printf 'سلام\n' | shen-tty --block --color "$COLOR"
-printf ' 2)StrokeOnly→'; printf 'سلام\n' | shen-tty --stroke --color "$COLOR"
+read -r TBG TFG <<< "$(tile_pair "$COLOR")"
+printf ' 1)BlockTiles→\033[%s;%sm%s\033[0m\n' "$TBG" "$TFG" 'سلام'
+printf ' 2)StrokeOnly→\033[%sm%s\033[0m\n' "$(stroke_fg "$COLOR")" 'سلام'
 echo ' (coloured tile / only coloured letters)'
 echo
 while true; do
@@ -126,7 +149,8 @@ echo ' Eight swatches, side by side with no gaps:'
 printf '  '
 for i in "${!NAMES[@]}"; do
   printf '%d:' "$((i + 1))"
-  printf 'س' | shen-tty --block --color "${NAMES[$i]}"
+  read -r TBG TFG <<< "$(tile_pair "${NAMES[$i]}")"
+  printf '\033[%s;%smس\033[0m' "$TBG" "$TFG"
 done
 printf '\n'
 printf '  '
