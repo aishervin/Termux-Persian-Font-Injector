@@ -3856,45 +3856,31 @@ stroke_fg() {
   esac
 }
 
-active_font() {
-  local live="\${HOME}/.termux/font.ttf"
-  local share="\${PREFIX:-/data/data/com.termux/files/usr}/share/shen-persian"
-  if [ -f "$live" ] && command -v cmp >/dev/null 2>&1; then
-    cmp -s "$live" "$share/SHEN-Persian-Blocks.ttf" && echo blocks && return
-    cmp -s "$live" "$share/SHEN-Persian-Mono.ttf" && echo mono && return
-  fi
-  echo unknown
+stroke_fg() {
+  case "$1" in
+    white) echo 97 ;; green) echo 92 ;; cyan) echo 96 ;; magenta) echo 95 ;;
+    yellow) echo 93 ;; red) echo 91 ;; blue) echo 94 ;; inverse) echo 92 ;;
+    *) echo 92 ;;
+  esac
 }
 
+# No coloured background in previews — only foreground ink.  A background
+# would leak into the tile padding (or into plain cells under the Mono font)
+# and show up as a visible frame.
 block_preview() {
-  local name="$1" shaped
-  if [ "$(active_font)" = "blocks" ]; then
-    printf 'سلام\\n' | shen-tty --block --color "$name"
-  else
-    local bg fg
-    read -r bg fg <<< "$(tile_pair "$name")"
-    shaped=$(printf 'سلام\\n' | shen-tty --filter)
-    printf '\\033[%s;%sm%s\\033[0m\\n' "$bg" "$fg" "$shaped"
-  fi
+  local name="$1" preview_name="$1"
+  [ "$preview_name" = inverse ] && preview_name=green
+  printf 'سلام\\n' | shen-tty --block --color "$preview_name"
 }
 
 stroke_preview() {
-  local name="$1" shaped fg
+  local shaped
   shaped=$(printf 'سلام\\n' | shen-tty --filter)
-  fg=$(stroke_fg "$name")
-  printf '\\033[%sm%s\\033[0m\\n' "$fg" "$shaped"
+  printf '\\033[%sm%s\\033[0m\\n' "$(stroke_fg "$1")" "$shaped"
 }
 
 swatch() {
-  local name="$1" shaped
-  if [ "$(active_font)" = "blocks" ]; then
-    printf 'س\\n' | shen-tty --block --color "$name"
-  else
-    local bg fg
-    read -r bg fg <<< "$(tile_pair "$name")"
-    shaped=$(printf 'س\\n' | shen-tty --filter)
-    printf '\\033[%s;%sm%s\\033[0m' "$bg" "$fg" "$shaped"
-  fi
+  printf '\\033[%sm█\\033[0m' "$(stroke_fg "$1")"
 }
 
 sample() {
