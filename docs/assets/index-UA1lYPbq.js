@@ -421,7 +421,7 @@ sys.exit(1 if stale else 0)"
 
 clean:
 	rm -rf build
-`,be='# SHΞN™ Termux Persian Font Injector\n\n> حل همیشگی مشکل نمایش و تایپ فارسی در ترمینال Termux (اندروید) و ترمینال‌های لینوکسی — ترکیبی از **فونت کاشی مربعی (`Block Tiles`)**، **فونت مونو بدون شکاف (`Clean Mono`)**، **موتور PTY BiDi/Shaping** و **حالت بلوک تک‌خطی ANSI (`--ansi-block`)**.\n\n---\n\n## Why Font Alone Isn\'t Enough / چرا فونت به‌تنهایی کافی نیست؟\n\nStandard terminal emulators (including stock Termux) render characters cell-by-cell from left to right on a strict monospace grid without running Unicode Bidirectional (BiDi) reordering or Arabic/Persian contextual shaping (`Initial / Medial / Final / Isolated`). As a result, `"سلام"` prints reversed and disconnected (`م ا ل س`).\n\n**SHΞN™ Termux Persian Font Injector** solves all three layers in one installable package:\n\n1. **Negative-Squared Block-Tile Font (`SHEN-Persian-Blocks.ttf`)**: Inspired by `🅷🅴🅻🅻🅾 🆆🅾🆁🅻🅳`, every Persian letter form (`U+FB50–U+FDFF`, `U+FE70–U+FEFF`) is carved inside a 1-cell chamfered square keycap tile in **one single terminal row**.\n2. **Zero-Gap Clean Mono Font (`SHEN-Persian-Mono.ttf`)**: `1024 UPEM` edge-to-edge (`pad_x = 0, pixel_w = 64`) positive-stroke monospace font so connected Initial/Medial/Final strokes weld seamlessly across adjacent cells.\n3. **Real-Time PTY Wrapper (`shen-tty`) + Stock Fallbacks**: Preserves ANSI escape codes and alternate buffers (`vim`, `htop`, `nano`), handles Lam-Alef ligatures and BiDi reordering, and includes `--tile-white` (white keycap / black letter), `--tile-green`, `--tile-cyan` (cyan tile), `--text-color` (colored text, no tile/background), `--ansi-block`, `--braille`, and `--halfblock` modes.\n\n---\n\n## Quick Install in Termux / نصب سریع در ترموکس\n\n```bash\ncurl -fsSL https://raw.githubusercontent.com/aishervin/Termux-Persian-Font-Injector/main/install.sh | bash\n```\n\nOr build a `.deb` package:\n\n```bash\nmake deb\npkg install ./build/shen-persian-injector_*.deb\n```\n\n---\n\n## Usage / نحوه استفاده\n\n```bash\n# Start interactive shell with live Persian RTL\nshen-tty\n\n# Switch Termux font between Block Tiles and Zero-Gap Clean Mono\nshen-font blocks\nshen-font mono\nshen-font restore\n\n# Filter any command output\necho "سلام دنیا! Test 123" | shen-tty --filter\n\n# Single-line inverted block tiles on stock terminal fonts\necho "سلام ترموکس" | shen-tty --ansi-block\n\n# Two keycap presets for SHEN-Persian-Blocks.ttf\necho "سلام ترموکس" | shen-tty --tile-white   # white tile, black letter\necho "سلام ترموکس" | shen-tty --tile-green   # black tile, neon-green letter\necho "سلام ترموکس" | shen-tty --tile-cyan    # cyan tile\necho "سلام ترموکس" | shen-tty --text-color   # colored text, no tile\n```\n\n---\n\n## Live Workbench\n\n[https://aishervin.github.io/Termux-Persian-Font-Injector/](https://aishervin.github.io/Termux-Persian-Font-Injector/)\n\n## License\n\nMIT License — SHΞN™\n',xe=`#!/bin/sh
+`,be='# SHΞN™ Termux Persian Font Injector\n\n> حل همیشگی مشکل نمایش و تایپ فارسی در ترمینال Termux (اندروید) و ترمینال‌های لینوکسی — ترکیبی از **فونت کاشی مربعی (`Block Tiles`)**، **فونت مونو بدون شکاف (`Clean Mono`)**، **موتور PTY BiDi/Shaping** و **حالت بلوک تک‌خطی ANSI (`--ansi-block`)**.\n\n---\n\n## Why Font Alone Isn\'t Enough / چرا فونت به‌تنهایی کافی نیست؟\n\nStandard terminal emulators (including stock Termux) render characters cell-by-cell from left to right on a strict monospace grid without running Unicode Bidirectional (BiDi) reordering or Arabic/Persian contextual shaping (`Initial / Medial / Final / Isolated`). As a result, `"سلام"` prints reversed and disconnected (`م ا ل س`).\n\n**SHΞN™ Termux Persian Font Injector** solves all three layers in one installable package:\n\n1. **Negative-Squared Block-Tile Font (`SHEN-Persian-Blocks.ttf`)**: Inspired by `🅷🅴🅻🅻🅾 🆆🅾🆁🅻🅳`, every Persian letter form (`U+FB50–U+FDFF`, `U+FE70–U+FEFF`) is carved inside a 1-cell chamfered square keycap tile in **one single terminal row**.\n2. **Zero-Gap Clean Mono Font (`SHEN-Persian-Mono.ttf`)**: `1024 UPEM` edge-to-edge (`pad_x = 0, pixel_w = 64`) positive-stroke monospace font so connected Initial/Medial/Final strokes weld seamlessly across adjacent cells.\n3. **Real-Time PTY Wrapper (`shen-tty`) + Stock Fallbacks**: Preserves ANSI escape codes and alternate buffers (`vim`, `htop`, `nano`), handles Lam-Alef ligatures and BiDi reordering, and includes `--tile-white` (white keycap / black letter), `--tile-green`, `--tile-cyan` (cyan tile), `--text-color` (colored text, no tile/background), `--logical` (keep typed order), `--ansi-block`, `--braille`, and `--halfblock` modes.\n\n---\n\n## Quick Install in Termux / نصب سریع در ترموکس\n\n```bash\ncurl -fsSL https://raw.githubusercontent.com/aishervin/Termux-Persian-Font-Injector/main/install.sh | bash\n```\n\nOr build a `.deb` package:\n\n```bash\nmake deb\npkg install ./build/shen-persian-injector_*.deb\n```\n\n---\n\n## Usage / نحوه استفاده\n\n```bash\n# Start interactive shell with live Persian RTL\nshen-tty\n\n# Switch Termux font between Block Tiles and Zero-Gap Clean Mono\nshen-font blocks\nshen-font mono\nshen-font restore\n\n# Filter any command output\necho "سلام دنیا! Test 123" | shen-tty --filter\n\n# Single-line inverted block tiles on stock terminal fonts\necho "سلام ترموکس" | shen-tty --ansi-block\n\n# Two keycap presets for SHEN-Persian-Blocks.ttf\necho "سلام ترموکس" | shen-tty --tile-white   # white tile, black letter\necho "سلام ترموکس" | shen-tty --tile-green   # black tile, neon-green letter\necho "سلام ترموکس" | shen-tty --logical --tile-white  # keep typed order\necho "سلام ترموکس" | shen-tty --tile-cyan    # cyan tile\necho "سلام ترموکس" | shen-tty --text-color   # colored text, no tile\n```\n\n---\n\n## Live Workbench\n\n[https://aishervin.github.io/Termux-Persian-Font-Injector/](https://aishervin.github.io/Termux-Persian-Font-Injector/)\n\n## License\n\nMIT License — SHΞN™\n',xe=`#!/bin/sh
 # Re-exec under bash: /usr/bin/env does not exist on Termux/Android.
 if [ -z "\${BASH_VERSION:-}" ]; then exec bash "$0" "$@"; fi
 set -euo pipefail
@@ -2602,8 +2602,9 @@ static inline size_t shen_bidi_visual_order(const uint32_t *shaped, size_t len,
 }
 
 /* Process a single line (without trailing \\n), preserving ANSI CSI sequences */
-static inline size_t shen_process_line(const char *line, size_t len,
-                                       char *out_utf8, size_t out_cap) {
+static inline size_t shen_process_line_ex(const char *line, size_t len,
+                                          char *out_utf8, size_t out_cap,
+                                          int visual_order) {
   /* Fast path: pure ASCII with no high-bit UTF-8 bytes */
   int has_utf8 = 0;
   for (size_t i = 0; i < len; i++) {
@@ -2656,7 +2657,16 @@ static inline size_t shen_process_line(const char *line, size_t len,
     size_t seg_len = pos - seg_start;
     size_t cp_len = shen_utf8_decode(line + seg_start, seg_len, raw_cp, len + 4);
     size_t sh_len = shen_shape_logical(raw_cp, cp_len, shaped_cp, len + 4);
-    size_t vis_len = shen_bidi_visual_order(shaped_cp, sh_len, visual_cp, len + 4);
+    /* visual_order = 1: LTR-grid visual order (default RTL terminal layout).
+     * visual_order = 0: keep the logical (typed) order, so a long sentence is
+     * never read back-to-front and never wraps clause-by-clause in reverse. */
+    size_t vis_len;
+    if (visual_order) {
+      vis_len = shen_bidi_visual_order(shaped_cp, sh_len, visual_cp, len + 4);
+    } else {
+      vis_len = sh_len < len + 4 ? sh_len : len + 4;
+      memcpy(visual_cp, shaped_cp, vis_len * sizeof(uint32_t));
+    }
     for (size_t k = 0; k < vis_len; k++) {
       if (written + 4 >= out_cap) break;
       written += shen_utf8_encode_cp(visual_cp[k], out_utf8 + written);
@@ -2667,6 +2677,19 @@ static inline size_t shen_process_line(const char *line, size_t len,
   free(shaped_cp);
   free(visual_cp);
   return written;
+}
+
+/* Default: full RTL visual reordering (correct on a classic terminal grid). */
+static inline size_t shen_process_line(const char *line, size_t len,
+                                       char *out_utf8, size_t out_cap) {
+  return shen_process_line_ex(line, len, out_utf8, out_cap, 1);
+}
+
+/* Logical order: letters keep the order they were typed in.  Handy when the
+ * sentence is longer than the terminal width — wrapping then stays in order. */
+static inline size_t shen_process_line_logical(const char *line, size_t len,
+                                               char *out_utf8, size_t out_cap) {
+  return shen_process_line_ex(line, len, out_utf8, out_cap, 0);
 }
 
 #endif
@@ -2699,6 +2722,7 @@ typedef enum {
 } ShenRenderMode;
 
 static volatile sig_atomic_t g_winch = 0;
+static int g_logical_order = 0;
 static int g_master_fd = -1;
 static struct termios g_orig_termios;
 static int g_termios_saved = 0;
@@ -2718,13 +2742,14 @@ static void print_usage(const char *prog) {
   fprintf(stderr,
           "SHEN Termux Persian Font Injector (shen-tty)\\n"
           "Usage:\\n"
-          "  %s [--filter|-f] [--tile-white|-w] [--tile-green|-g] [--tile-cyan] "
+          "  %s [--filter|-f] [--logical] [--tile-white|-w] [--tile-green|-g] [--tile-cyan] "
           "[--text-color] [--ansi-block|-a] [--braille] [--halfblock] "
           "[--] [command [args...]]\\n"
           "  %s --help\\n\\n"
           "Modes:\\n"
           "  (default)      Launch interactive PTY shell with live Persian RTL shaping\\n"
           "  --filter       Filter stdin -> stdout into Presentation Forms + RTL (pair with SHEN-Persian-Blocks.ttf)\\n"
+          "  --logical      Keep the typed letter order (no RTL reversal; long lines never wrap backwards)\\n"
           "  --tile-white   White keycap tile, black letter (SHEN-Persian-Blocks.ttf)\\n"
           "  --tile-green   Black keycap tile, neon-green letter (SHEN-Persian-Blocks.ttf)\\n"
           "  --tile-cyan    Cyan keycap tile, black letter (SHEN-Persian-Blocks.ttf)\\n"
@@ -2821,6 +2846,12 @@ static void emit_text_color(const char *visual_utf8, size_t len, int has_nl, FIL
   if (has_nl) fputc('\\n', out);
 }
 
+static inline size_t shen_shape_line(const char *line, size_t len, char *out,
+                                     size_t cap) {
+  return g_logical_order ? shen_process_line_logical(line, len, out, cap)
+                         : shen_process_line(line, len, out, cap);
+}
+
 static void emit_line(const char *line, size_t len, ShenRenderMode mode,
                       int has_nl, FILE *out) {
   /* Bidirectional reordering can inflate UTF-8 output (e.g. 2-byte Persian
@@ -2828,7 +2859,7 @@ static void emit_line(const char *line, size_t len, ShenRenderMode mode,
   size_t cap = len * 4 + 64;
   char *shaped_buf = (char *)malloc(cap);
   if (!shaped_buf) return;
-  size_t shaped_len = shen_process_line(line, len, shaped_buf, cap);
+  size_t shaped_len = shen_shape_line(line, len, shaped_buf, cap);
 
   if (mode == MODE_TEXT_COLOR) {
     emit_text_color(shaped_buf, shaped_len, has_nl, out);
@@ -3040,8 +3071,8 @@ static int run_pty_mode(int argc, char **argv, int cmd_idx) {
               if (need > shaped_cap && !grow_buffer(&shaped_buf, &shaped_cap, need)) {
                 fwrite(line_acc, 1, acc_len, stdout);
               } else {
-                size_t slen = shen_process_line(line_acc, acc_len, shaped_buf,
-                                                shaped_cap);
+                size_t slen = shen_shape_line(line_acc, acc_len, shaped_buf,
+                                              shaped_cap);
                 fwrite(shaped_buf, 1, slen, stdout);
               }
             } else {
@@ -3083,6 +3114,10 @@ int main(int argc, char **argv) {
 
   for (int i = 1; i < argc; i++) {
     if (strcmp(argv[i], "--filter") == 0 || strcmp(argv[i], "-f") == 0) {
+      filter_mode = 1;
+    } else if (strcmp(argv[i], "--logical") == 0 ||
+               strcmp(argv[i], "--no-reverse") == 0) {
+      g_logical_order = 1;
       filter_mode = 1;
     } else if (strcmp(argv[i], "--tile-white") == 0 || strcmp(argv[i], "-w") == 0) {
       filter_mode = 1;
@@ -3596,6 +3631,21 @@ TEXT_OUT=$(printf 'سلام\\n' | "$BIN" --text-color | cat -v)
 echo "$CYAN_OUT" | grep -Fq '^[[96;40m'
 echo "$TEXT_OUT" | grep -Fq '^[[92m'
 echo "$TEXT_OUT" | grep -Fq '^[[0m'
+echo "==> Testing --logical (typed order, no RTL reversal)..."
+python3 - "$BIN" <<'PY'
+import subprocess
+import sys
+
+binp = sys.argv[1]
+out = subprocess.run([binp, "--logical"], input="سلام\\n".encode(),
+                     stdout=subprocess.PIPE, check=True).stdout.decode().rstrip("\\n")
+assert out.startswith("\\ufeb3\\ufefc\\ufee1"), "logical order should start with س + لا + م"
+plain = subprocess.run([binp, "--filter"], input="سلام\\n".encode(),
+                       stdout=subprocess.PIPE, check=True).stdout.decode().rstrip("\\n")
+assert out != plain, "logical and visual output must differ"
+print("    logical order ok: %r" % out)
+PY
+
 echo "==> Testing unknown option reporting..."
 set +e
 ERR_MSG=$("$BIN" --definitely-not-an-option 2>&1 >/dev/null)
