@@ -19,7 +19,9 @@ typedef enum {
   MODE_FONT_SHAPED = 0,
   MODE_ANSI_TILE = 1,
   MODE_BRAILLE_BLOCK = 2,
-  MODE_HALF_BLOCK = 3
+  MODE_HALF_BLOCK = 3,
+  MODE_TILE_WHITE = 4,
+  MODE_TILE_GREEN = 5
 } ShenRenderMode;
 
 static volatile sig_atomic_t g_winch = 0;
@@ -42,12 +44,14 @@ static void print_usage(const char *prog) {
   fprintf(stderr,
           "SHEN Termux Persian Font Injector (shen-tty)\n"
           "Usage:\n"
-          "  %s [--filter|-f] [--ansi-block|-a] [--braille] [--halfblock] "
-          "[--] [command [args...]]\n"
+          "  %s [--filter|-f] [--tile-white|-w] [--tile-green|-g] "
+          "[--ansi-block|-a] [--braille] [--halfblock] [--] [command [args...]]\n"
           "  %s --help\n\n"
           "Modes:\n"
           "  (default)      Launch interactive PTY shell with live Persian RTL shaping\n"
           "  --filter       Filter stdin -> stdout into Presentation Forms + RTL (pair with SHEN-Persian-Blocks.ttf)\n"
+          "  --tile-white   White keycap tile, black letter (SHEN-Persian-Blocks.ttf)\n"
+          "  --tile-green   Black keycap tile, neon-green letter (SHEN-Persian-Blocks.ttf)\n"
           "  --ansi-block   Single-line inverted keycap tiles via ANSI reverse-video (works on stock fonts)\n"
           "  --braille      Multi-line Braille dot-matrix fallback\n"
           "  --halfblock    Multi-line Unicode half-block fallback\n",
@@ -81,6 +85,41 @@ static void emit_ansi_tiles(const char *visual_utf8, size_t len, int has_nl,
   if (has_nl) fputc('\n', out);
 }
 
+static void emit_tile_theme(const char *visual_utf8, size_t len, int has_nl,
+                            FILE *out, int green) {
+  /* Two keycap presets for SHEN-Persian-Blocks.ttf.  The Blocks face paints
+   * the square tile with the *foreground* colour and leaves the letter itself
+   * transparent, so the letter shows the cell background:
+   *   white: white tile  + black letter
+   *   green: black tile  + green letter (card background, brand neon)
+   */
+  size_t cap = len + 1;
+  uint32_t *cps = (uint32_t *)malloc(cap * sizeof(uint32_t));
+  if (!cps) {
+    fwrite(visual_utf8, 1, len, out);
+    if (has_nl) fputc('\n', out);
+    return;
+  }
+  size_t n = shen_utf8_decode(visual_utf8, len, cps, cap);
+  const char *normal = green ? "\x1b[92;40m" : "\x1b[97;40m";
+  const char *tile = green ? "\x1b[30;102m" : "\x1b[97;40m";
+  fputs(normal, out);
+  for (size_t i = 0; i < n; i++) {
+    char buf[5];
+    size_t blen = shen_utf8_encode_cp(cps[i], buf);
+    if (cps[i] == ' ' || cps[i] == '\t' || !shen_is_rtl_cp(cps[i])) {
+      fwrite(buf, 1, blen, out);
+    } else {
+      fputs(tile, out);
+      fwrite(buf, 1, blen, out);
+      fputs(normal, out);
+    }
+  }
+  fputs("\x1b[0m", out);
+  free(cps);
+  if (has_nl) fputc('\n', out);
+}
+
 static void emit_line(const char *line, size_t len, ShenRenderMode mode,
                       int has_nl, FILE *out) {
   /* Bidirectional reordering can inflate UTF-8 output (e.g. 2-byte Persian
@@ -92,6 +131,9 @@ static void emit_line(const char *line, size_t len, ShenRenderMode mode,
 
   if (mode == MODE_ANSI_TILE) {
     emit_ansi_tiles(shaped_buf, shaped_len, has_nl, out);
+  } else if (mode == MODE_TILE_WHITE || mode == MODE_TILE_GREEN) {
+    emit_tile_theme(shaped_buf, shaped_len, has_nl, out,
+                    mode == MODE_TILE_GREEN);
   } else if (mode == MODE_BRAILLE_BLOCK) {
     shen_render_braille_line(shaped_buf, shaped_len, out);
   } else if (mode == MODE_HALF_BLOCK) {
@@ -337,6 +379,12 @@ int main(int argc, char **argv) {
   for (int i = 1; i < argc; i++) {
     if (strcmp(argv[i], "--filter") == 0 || strcmp(argv[i], "-f") == 0) {
       filter_mode = 1;
+    } else if (strcmp(argv[i], "--tile-white") == 0 || strcmp(argv[i], "-w") == 0) {
+      filter_mode = 1;
+      render_mode = MODE_TILE_WHITE;
+    } else if (strcmp(argv[i], "--tile-green") == 0 || strcmp(argv[i], "-g") == 0) {
+      filter_mode = 1;
+      render_mode = MODE_TILE_GREEN;
     } else if (strcmp(argv[i], "--ansi-block") == 0 || strcmp(argv[i], "-a") == 0) {
       filter_mode = 1;
       render_mode = MODE_ANSI_TILE;

@@ -61,6 +61,7 @@
 <ul dir="rtl" align="right">
   <li>رَپِر تعاملی <bdi dir="ltr"><code>shen-tty</code></bdi> با حفظ کامل کدهای رنگی <bdi dir="ltr">ANSI</bdi> و بافرهای تمام‌صفحه (<bdi dir="ltr"><code>vim</code>, <code>htop</code>, <code>nano</code></bdi>).</li>
   <li>پیاده‌سازی کامل لیگچر <bdi dir="ltr">لا / لأ / لإ / لآ</bdi> و حفظ ترتیب چپ‌به‌راست برای اعداد و دستورات انگلیسی داخل جملات فارسی.</li>
+  <li>دو تم کاشی آماده: <bdi dir="ltr"><code>--tile-white</code></bdi> (بلوک سفید، نوشتهٔ مشکی) و <bdi dir="ltr"><code>--tile-green</code></bdi> (بلوک مشکی، نوشتهٔ سبز نئون) روی فونت <bdi dir="ltr">Blocks</bdi>.</li>
   <li>حالت تک‌خطی معکوس <bdi dir="ltr"><code>--ansi-block</code></bdi>، حالت ماشین‌چاپ <bdi dir="ltr"><code>--braille</code></bdi> و حالت گرافیکی <bdi dir="ltr"><code>--halfblock</code></bdi> برای سرورهای <bdi dir="ltr">SSH</bdi> بدون فونت.</li>
 </ul>
 
@@ -113,6 +114,10 @@ pecho "تست ترموکس فارسی"
 # حالت بلوک تک‌خطی معکوس (ANSI Inverted) بدون شکاف
 echo "سلام ترموکس" | shen-tty --ansi-block
 pansi "پژوهش و توسعه"
+
+# دو تم کاشی فونت Blocks: سفید/مشکی و مشکی/سبز
+echo "سلام ترموکس" | shen-tty --tile-white
+echo "سلام ترموکس" | shen-tty --tile-green
 
 # جابه‌جایی فوری بین فونت‌ها در Termux و بازگردانی بکاپ قبلی
 shen-font mono

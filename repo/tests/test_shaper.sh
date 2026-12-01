@@ -90,6 +90,14 @@ echo "==> Testing '--' option terminator..."
 OUT_DASH=$("$BIN" -- echo hi </dev/null | tr -d '\r')
 [ "$OUT_DASH" = "hi" ]
 
+echo "==> Testing keycap theme presets (--tile-white / --tile-green)..."
+WHITE_OUT=$(printf 'سلام\n' | "$BIN" --tile-white | cat -v)
+GREEN_OUT=$(printf 'سلام\n' | "$BIN" --tile-green | cat -v)
+echo "$WHITE_OUT" | grep -q '\^\[\[97;40m'
+echo "$GREEN_OUT" | grep -q '\^\[\[92;40m'
+echo "$GREEN_OUT" | grep -q '\^\[\[30;102m'
+printf 'سلام\n' | "$BIN" --tile-white | grep -q $'\x1b\[0m'
+
 echo "==> Testing unknown option reporting..."
 set +e
 ERR_MSG=$("$BIN" --definitely-not-an-option 2>&1 >/dev/null)
