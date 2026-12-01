@@ -28,6 +28,11 @@
   <a href="https://github.com/aishervin/Termux-Persian-Font-Injector/stargazers"><img src="https://img.shields.io/github/stars/aishervin/Termux-Persian-Font-Injector?style=flat-square&color=ff7a00" alt="Stars" /></a>
 </p>
 
+<div align="center">
+  <img src="docs/assets/font-showcase.svg" alt="SHΞN Persian Font Showcase — سلام شروین" width="100%" />
+</div>
+<p dir="rtl" align="center"><sub>پیش‌نمایش خروجی عبارت <b>«سلام شروین»</b> در هر سه حالت: کاشی نگاتیو (<code>Block Tiles</code>)، بلوک معکوس (<code>ANSI Inverted</code>) و مونو متصل بدون شکاف (<code>Clean Mono</code>)</sub></p>
+
 <p align="center"><img src="docs/assets/neon-divider.svg" alt="" width="100%" /></p>
 
 <h2 dir="rtl" align="right">دربارهٔ Termux-Persian-Font-Injector</h2>
