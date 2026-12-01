@@ -104,6 +104,9 @@ TEXT_OUT=$(printf 'سلام\n' | "$BIN" --text-color | cat -v)
 echo "$CYAN_OUT" | grep -Fq '^[[96;40m'
 echo "$TEXT_OUT" | grep -Fq '^[[92m'
 echo "$TEXT_OUT" | grep -Fq '^[[0m'
+LIME_OUT=$(printf 'سلام\n' | "$BIN" --tile-lime | cat -v)
+echo "$LIME_OUT" | grep -Fq '^[[92;40m'
+
 echo "==> Testing --logical (typed order, no RTL reversal)..."
 python3 - "$BIN" <<'PY'
 import subprocess

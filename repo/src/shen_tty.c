@@ -23,7 +23,8 @@ typedef enum {
   MODE_TILE_WHITE = 4,
   MODE_TILE_GREEN = 5,
   MODE_TILE_CYAN = 6,
-  MODE_TEXT_COLOR = 7
+  MODE_TEXT_COLOR = 7,
+  MODE_TILE_LIME = 8
 } ShenRenderMode;
 
 static volatile sig_atomic_t g_winch = 0;
@@ -47,7 +48,7 @@ static void print_usage(const char *prog) {
   fprintf(stderr,
           "SHEN Termux Persian Font Injector (shen-tty)\n"
           "Usage:\n"
-          "  %s [--filter|-f] [--logical] [--tile-white|-w] [--tile-green|-g] [--tile-cyan] "
+          "  %s [--filter|-f] [--logical] [--tile-white|-w] [--tile-green|-g] [--tile-lime] [--tile-cyan] "
           "[--text-color] [--ansi-block|-a] [--braille] [--halfblock] "
           "[--] [command [args...]]\n"
           "  %s --help\n\n"
@@ -58,6 +59,7 @@ static void print_usage(const char *prog) {
           "  --tile-white   White keycap tile, black letter (SHEN-Persian-Blocks.ttf)\n"
           "  --tile-green   Black keycap tile, neon-green letter (SHEN-Persian-Blocks.ttf)\n"
           "  --tile-cyan    Cyan keycap tile, black letter (SHEN-Persian-Blocks.ttf)\n"
+          "  --tile-lime    Green keycap tile, black letter (SHEN-Persian-Blocks.ttf)\n"
           "  --text-color   Foreground-only colour, no background (pair with shen-font mono for text without tiles)\n"
           "  --ansi-block   Single-line inverted keycap tiles via ANSI reverse-video (works on stock fonts)\n"
           "  --braille      Multi-line Braille dot-matrix fallback\n"
@@ -136,8 +138,9 @@ static void emit_tile_theme(const char *visual_utf8, size_t len, int has_nl,
   if (has_nl) fputc('\n', out);
 }
 
-static void emit_cyan_tiles(const char *visual_utf8, size_t len, int has_nl, FILE *out) {
-  fputs("\x1b[96;40m", out);
+static void emit_solid_tiles(const char *visual_utf8, size_t len, int has_nl,
+                             FILE *out, const char *sgr) {
+  fputs(sgr, out);
   fwrite(visual_utf8, 1, len, out);
   fputs("\x1b[0m", out);
   if (has_nl) fputc('\n', out);
@@ -166,10 +169,11 @@ static void emit_line(const char *line, size_t len, ShenRenderMode mode,
   if (!shaped_buf) return;
   size_t shaped_len = shen_shape_line(line, len, shaped_buf, cap);
 
-  if (mode == MODE_TEXT_COLOR) {
+  if (mode == MODE_TILE_CYAN || mode == MODE_TILE_LIME) {
+    emit_solid_tiles(shaped_buf, shaped_len, has_nl, out,
+                     mode == MODE_TILE_CYAN ? "\x1b[96;40m" : "\x1b[92;40m");
+  } else if (mode == MODE_TEXT_COLOR) {
     emit_text_color(shaped_buf, shaped_len, has_nl, out);
-  } else if (mode == MODE_TILE_CYAN) {
-    emit_cyan_tiles(shaped_buf, shaped_len, has_nl, out);
   } else if (mode == MODE_ANSI_TILE) {
     emit_ansi_tiles(shaped_buf, shaped_len, has_nl, out);
   } else if (mode == MODE_TILE_WHITE || mode == MODE_TILE_GREEN) {
@@ -430,6 +434,9 @@ int main(int argc, char **argv) {
     } else if (strcmp(argv[i], "--tile-green") == 0 || strcmp(argv[i], "-g") == 0) {
       filter_mode = 1;
       render_mode = MODE_TILE_GREEN;
+    } else if (strcmp(argv[i], "--tile-lime") == 0) {
+      filter_mode = 1;
+      render_mode = MODE_TILE_LIME;
     } else if (strcmp(argv[i], "--tile-cyan") == 0) {
       filter_mode = 1;
       render_mode = MODE_TILE_CYAN;
