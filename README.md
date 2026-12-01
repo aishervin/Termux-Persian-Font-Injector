@@ -19,7 +19,7 @@
 </p>
 
 <p dir="ltr" align="center">
-  <a href="https://github.com/aishervin/Termux-Persian-Font-Injector/releases"><img src="https://img.shields.io/badge/version-2.0.0-ff7a00?style=flat-square" alt="Version" /></a>
+  <a href="https://github.com/aishervin/Termux-Persian-Font-Injector/releases"><img src="https://img.shields.io/badge/version-2.0.1-ff7a00?style=flat-square" alt="Version" /></a>
   <img src="https://img.shields.io/badge/license-MIT-b14cff?style=flat-square" alt="License" />
   <img src="https://img.shields.io/badge/C99-PTY%20Engine-00e5ff?style=flat-square" alt="C99 PTY" />
   <img src="https://img.shields.io/badge/TrueType-2%20Fonts-89e051?style=flat-square" alt="TrueType Fonts" />
@@ -62,6 +62,12 @@
   <li>رَپِر تعاملی <bdi dir="ltr"><code>shen-tty</code></bdi> با حفظ کامل کدهای رنگی <bdi dir="ltr">ANSI</bdi> و بافرهای تمام‌صفحه (<bdi dir="ltr"><code>vim</code>, <code>htop</code>, <code>nano</code></bdi>).</li>
   <li>پیاده‌سازی کامل لیگچر <bdi dir="ltr">لا / لأ / لإ / لآ</bdi> و حفظ ترتیب چپ‌به‌راست برای اعداد و دستورات انگلیسی داخل جملات فارسی.</li>
   <li>حالت تک‌خطی معکوس <bdi dir="ltr"><code>--ansi-block</code></bdi>، حالت ماشین‌چاپ <bdi dir="ltr"><code>--braille</code></bdi> و حالت گرافیکی <bdi dir="ltr"><code>--halfblock</code></bdi> برای سرورهای <bdi dir="ltr">SSH</bdi> بدون فونت.</li>
+</ul>
+
+<h3 dir="rtl" align="right">۴. گرید کامل کاراکترهای ترمینال</h3>
+<ul dir="rtl" align="right">
+  <li>هر دو فونت تمام ۹۵ کاراکتر قابل‌چاپ <bdi dir="ltr">ASCII</bdi> را دارند (شامل <bdi dir="ltr"><code>? " ' ( ) * + ; &lt; &gt; = @ [ ] \ ^ ` { | } ~</code></bdi>) تا هیچ‌وقت فونت fallback اندروید وسط دستور ظاهر نشود.</li>
+  <li>کاراکترهای <bdi dir="ltr">Box-Drawing</bdi> (<code>─│┌┐└┘├┤┬┴┼═║╔╗╚╝╠╣╦╩╬</code>) و <bdi dir="ltr">Block Elements</bdi> (<code>█▀▄▌▐░▒▓</code> و بلوک‌های کسری) به‌صورت edge-to-edge ساخته می‌شوند تا فریم‌های <bdi dir="ltr">htop/ncdu</bdi> و نوارهای پیشرفت بدون شکاف بچسبند.</li>
 </ul>
 
 <p align="center"><img src="docs/assets/neon-divider.svg" alt="" width="100%" /></p>
@@ -111,8 +117,21 @@ pansi "پژوهش و توسعه"
 # جابه‌جایی فوری بین فونت‌ها در Termux و بازگردانی بکاپ قبلی
 shen-font mono
 shen-font blocks
+shen-font status      # نمایش فونت فعال فعلی
 shen-font restore
 ```
+
+<h2 dir="rtl" align="right">تغییرات نسخهٔ ۲.۰.۱</h2>
+<ul dir="rtl" align="right">
+  <li>افزودن ۲۵ کاراکتر گم‌شدهٔ <bdi dir="ltr">ASCII</bdi> و کل کاراکترهای <bdi dir="ltr">Box-Drawing / Block Elements</bdi> به هر دو فونت (بدون fallback اندروید).</li>
+  <li><bdi dir="ltr"><code>shen-font</code></bdi> حالا با <bdi dir="ltr"><code>#!/bin/sh</code></bdi> کار می‌کند؛ قبلاً روی ترموکس به‌خاطر نبود <bdi dir="ltr"><code>/usr/bin/env</code></bdi> اجرا نمی‌شد.</li>
+  <li><bdi dir="ltr"><code>make deb</code></bdi> روی ترموکس درست کار می‌کند (umask ۰۷۷ دیگر <bdi dir="ltr">dpkg-deb</bdi> را نمی‌شکند) و هر دو فونت + <bdi dir="ltr">shen-font</bdi> داخل بسته است.</li>
+  <li>خطوط بلندتر از ۸ کیلوبایت در <bdi dir="ltr"><code>--filter</code></bdi> دیگر بریده نمی‌شوند و کاراکتر <bdi dir="ltr">U+FFFD</bdi> تولید نمی‌شود.</li>
+  <li><bdi dir="ltr"><code>shen-tty CMD</code></bdi> با ورودی غیرتعاملی (<bdi dir="ltr"><code>&lt; /dev/null</code></bdi>، cron، CI) دیگر بی‌صدا خارج نمی‌شود.</li>
+  <li>گزینهٔ ناشناخته پیام خطا + usage می‌دهد و با کد ۲ خارج می‌شود؛ پشتیبانی از <bdi dir="ltr"><code>--</code></bdi> برای اجرای دستورات.</li>
+  <li>تشخیص <bdi dir="ltr">alternate-screen</bdi> در برابر توالی‌های تقسیم‌شده بین دو <bdi dir="ltr">read</bdi> مقاوم شد.</li>
+</ul>
+
 
 <p align="center"><img src="docs/assets/neon-divider.svg" alt="" width="100%" /></p>
 
