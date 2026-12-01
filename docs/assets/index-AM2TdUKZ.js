@@ -3881,10 +3881,9 @@ fi
 echo "SHΞN™ style — current: form=$FORM colour=$COLOR"
 echo
 echo "Choose one of the two writing forms (live samples):"
-printf '  1) Block tiles  → '; printf 'سلام\\n' | shen-tty --block --color "$COLOR"
-printf '       coloured tile, the letter is the see-through part\\n'
-printf '  2) Stroke only  → '; printf 'سلام\\n' | shen-tty --stroke --color "$COLOR"
-printf '       only coloured letters — no tile, border or background\\n'
+printf ' 1)BlockTiles→'; printf 'سلام\\n' | shen-tty --block --color "$COLOR"
+printf ' 2)StrokeOnly→'; printf 'سلام\\n' | shen-tty --stroke --color "$COLOR"
+echo ' (coloured tile / only coloured letters)'
 echo
 while true; do
   printf 'form [1=Block / 2=Stroke, Enter keeps current]: '
@@ -3899,11 +3898,17 @@ done
 echo
 echo "Pick a colour — each option is shown in its real colour:"
 NAMES=(white green cyan magenta yellow red blue inverse)
-LABELS=(سفید سبز فیروزهای بنفش زرد قرمز آبی 'مشکی + سبز')
+LABELS=(سفید سبز فیروزهای بنفش زرد قرمز آبی 'مشکی_سبز')
+echo ' Eight swatches, side by side with no gaps:'
+printf '  '
 for i in "\${!NAMES[@]}"; do
-  printf '  %d) %-12s ' "$((i + 1))" "\${LABELS[$i]}"
-  printf 'س\\n' | shen-tty --block --color "\${NAMES[$i]}"
+  printf '%d:' "$((i + 1))"
+  printf 'س' | shen-tty --block --color "\${NAMES[$i]}"
 done
+printf '\\n'
+printf '  '
+for i in "\${!NAMES[@]}"; do printf '%-9s' "\${LABELS[$i]}"; done
+printf '\\n'
 echo
 while true; do
   printf 'colour [1-8, Enter keeps current]: '
