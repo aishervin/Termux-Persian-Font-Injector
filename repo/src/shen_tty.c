@@ -21,7 +21,9 @@ typedef enum {
   MODE_BRAILLE_BLOCK = 2,
   MODE_HALF_BLOCK = 3,
   MODE_TILE_WHITE = 4,
-  MODE_TILE_GREEN = 5
+  MODE_TILE_GREEN = 5,
+  MODE_TILE_CYAN = 6,
+  MODE_TEXT_COLOR = 7
 } ShenRenderMode;
 
 static volatile sig_atomic_t g_winch = 0;
@@ -129,6 +131,21 @@ static void emit_tile_theme(const char *visual_utf8, size_t len, int has_nl,
   if (has_nl) fputc('\n', out);
 }
 
+static void emit_cyan_tiles(const char *visual_utf8, size_t len, int has_nl, FILE *out) {
+  fputs("\x1b[96;40m", out);
+  fwrite(visual_utf8, 1, len, out);
+  fputs("\x1b[0m", out);
+  if (has_nl) fputc('\n', out);
+}
+
+static void emit_text_color(const char *visual_utf8, size_t len, int has_nl, FILE *out) {
+  /* Foreground-only ANSI color; terminal background remains untouched. */
+  fputs("\x1b[92m", out);
+  fwrite(visual_utf8, 1, len, out);
+  fputs("\x1b[0m", out);
+  if (has_nl) fputc('\n', out);
+}
+
 static void emit_line(const char *line, size_t len, ShenRenderMode mode,
                       int has_nl, FILE *out) {
   /* Bidirectional reordering can inflate UTF-8 output (e.g. 2-byte Persian
@@ -138,7 +155,11 @@ static void emit_line(const char *line, size_t len, ShenRenderMode mode,
   if (!shaped_buf) return;
   size_t shaped_len = shen_process_line(line, len, shaped_buf, cap);
 
-  if (mode == MODE_ANSI_TILE) {
+  if (mode == MODE_TEXT_COLOR) {
+    emit_text_color(shaped_buf, shaped_len, has_nl, out);
+  } else if (mode == MODE_TILE_CYAN) {
+    emit_cyan_tiles(shaped_buf, shaped_len, has_nl, out);
+  } else if (mode == MODE_ANSI_TILE) {
     emit_ansi_tiles(shaped_buf, shaped_len, has_nl, out);
   } else if (mode == MODE_TILE_WHITE || mode == MODE_TILE_GREEN) {
     emit_tile_theme(shaped_buf, shaped_len, has_nl, out,
@@ -394,6 +415,12 @@ int main(int argc, char **argv) {
     } else if (strcmp(argv[i], "--tile-green") == 0 || strcmp(argv[i], "-g") == 0) {
       filter_mode = 1;
       render_mode = MODE_TILE_GREEN;
+    } else if (strcmp(argv[i], "--tile-cyan") == 0) {
+      filter_mode = 1;
+      render_mode = MODE_TILE_CYAN;
+    } else if (strcmp(argv[i], "--text-color") == 0) {
+      filter_mode = 1;
+      render_mode = MODE_TEXT_COLOR;
     } else if (strcmp(argv[i], "--ansi-block") == 0 || strcmp(argv[i], "-a") == 0) {
       filter_mode = 1;
       render_mode = MODE_ANSI_TILE;

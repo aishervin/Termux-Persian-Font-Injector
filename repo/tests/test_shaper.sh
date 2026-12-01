@@ -98,6 +98,12 @@ echo "$GREEN_OUT" | grep -q '\^\[\[92;40m'
 echo "$GREEN_OUT" | grep -q '\^\[\[30;102m'
 printf 'سلام\n' | "$BIN" --tile-white | grep -q $'\x1b\[0m'
 
+echo "==> Testing cyan tile and text-only color modes..."
+CYAN_OUT=$(printf 'سلام\n' | "$BIN" --tile-cyan | cat -v)
+TEXT_OUT=$(printf 'سلام\n' | "$BIN" --text-color | cat -v)
+echo "$CYAN_OUT" | grep -q '^\^\[\[96;40m'
+echo "$TEXT_OUT" | grep -q '^\^\[\[92m'
+echo "$TEXT_OUT" | grep -q '^\^\[\[0m'
 echo "==> Testing unknown option reporting..."
 set +e
 ERR_MSG=$("$BIN" --definitely-not-an-option 2>&1 >/dev/null)
