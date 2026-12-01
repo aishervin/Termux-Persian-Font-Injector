@@ -49,7 +49,7 @@ static void print_usage(const char *prog) {
           "SHEN Termux Persian Font Injector (shen-tty)\n"
           "Usage:\n"
           "  %s [--filter|-f] [--logical] [--tile-white|-w] [--tile-green|-g] [--tile-lime] [--tile-cyan] "
-          "[--text-color] [--ansi-block|-a] [--braille] [--halfblock] "
+          "[--text-color|--stroke-green] [--ansi-block|-a] [--braille] [--halfblock] "
           "[--] [command [args...]]\n"
           "  %s --help\n\n"
           "Modes:\n"
@@ -60,7 +60,8 @@ static void print_usage(const char *prog) {
           "  --tile-green   Black keycap tile, neon-green letter (SHEN-Persian-Blocks.ttf)\n"
           "  --tile-cyan    Cyan keycap tile, black letter (SHEN-Persian-Blocks.ttf)\n"
           "  --tile-lime    Green keycap tile, black letter (SHEN-Persian-Blocks.ttf)\n"
-          "  --text-color   Foreground-only colour, no background (pair with shen-font mono for text without tiles)\n"
+          "  --text-color   Alias: --stroke-green. Green letter strokes only, no tile, no border, no background fill.\n"
+          "                 Requires the positive-stroke font: shen-font mono.\n"
           "  --ansi-block   Single-line inverted keycap tiles via ANSI reverse-video (works on stock fonts)\n"
           "  --braille      Multi-line Braille dot-matrix fallback\n"
           "  --halfblock    Multi-line Unicode half-block fallback\n",
@@ -440,7 +441,8 @@ int main(int argc, char **argv) {
     } else if (strcmp(argv[i], "--tile-cyan") == 0) {
       filter_mode = 1;
       render_mode = MODE_TILE_CYAN;
-    } else if (strcmp(argv[i], "--text-color") == 0) {
+    } else if (strcmp(argv[i], "--text-color") == 0 ||
+               strcmp(argv[i], "--stroke-green") == 0) {
       filter_mode = 1;
       render_mode = MODE_TEXT_COLOR;
     } else if (strcmp(argv[i], "--ansi-block") == 0 || strcmp(argv[i], "-a") == 0) {

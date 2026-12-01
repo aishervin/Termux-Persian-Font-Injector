@@ -129,7 +129,7 @@ export default function App() {
   /* The preview replaces spaces with ZWNJ, so show the exact same text in the
    * copyable command — otherwise pasting it would reintroduce empty tiles. */
   const cliText = inputText.replace(/ /g, '\u200c');
-  const cliCommand = `printf '%s\\n' '${cliText}' | shen-tty ${renderMode === 'ansi_tile' ? '--ansi-block' : renderMode === 'tile_cyan' ? '--tile-cyan' : renderMode === 'tile_lime' ? '--tile-lime' : renderMode === 'text_color' ? '--text-color' : '--filter'}`;
+  const cliCommand = `printf '%s\\n' '${cliText}' | shen-tty ${renderMode === 'ansi_tile' ? '--ansi-block' : renderMode === 'tile_cyan' ? '--tile-cyan' : renderMode === 'tile_lime' ? '--tile-lime' : renderMode === 'text_color' ? '--stroke-green' : '--filter'}`;
 
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col overflow-x-hidden">
@@ -299,7 +299,7 @@ export default function App() {
                         ['mono_ttf', 'Clean Mono'],
                         ['tile_lime', 'Green Tile'],
                         ['tile_cyan', 'Cyan Tile'],
-                        ['text_color', 'Color Only'],
+                        ['text_color', 'Green Stroke'],
                       ] as const
                     ).map(([m, label]) => (
                       <button
@@ -406,7 +406,7 @@ export default function App() {
 
                   {renderMode === 'text_color' && (
                     <div className="space-y-4">
-                      <div className="text-xs text-emerald-400">Colored Persian text only — no tile, box, border, or background fill.</div>
+                      <div className="text-xs text-emerald-400">Green letter strokes only — no keycap, no border, no background fill (SHEN-Persian-Mono.ttf).</div>
                       <div dir="ltr" className="terminal-ltr-grid font-shen-mono overflow-x-auto px-3 py-4 sm:px-5 sm:py-6 text-2xl sm:text-4xl leading-none text-emerald-400 select-all whitespace-nowrap">
                         {processed.cells.map((cell, idx) => <span key={`${idx}-${cell.hex}`} className="inline-block">{cell.char}</span>)}
                       </div>

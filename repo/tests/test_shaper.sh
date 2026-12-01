@@ -106,6 +106,9 @@ echo "$TEXT_OUT" | grep -Fq '^[[92m'
 echo "$TEXT_OUT" | grep -Fq '^[[0m'
 LIME_OUT=$(printf 'سلام\n' | "$BIN" --tile-lime | cat -v)
 echo "$LIME_OUT" | grep -Fq '^[[92;40m'
+STROKE_OUT=$(printf 'سلام\n' | "$BIN" --stroke-green)
+[ "$STROKE_OUT" = "$(printf 'سلام\n' | "$BIN" --text-color)" ]
+case "$STROKE_OUT" in *$'\x1b[48;'*) echo "stroke mode must not set a background" >&2; exit 1;; esac
 
 echo "==> Testing --logical (typed order, no RTL reversal)..."
 python3 - "$BIN" <<'PY'
